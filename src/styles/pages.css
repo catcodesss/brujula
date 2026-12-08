@@ -1,0 +1,79 @@
+/* Portada y páginas shell. Mobile-first; hero de dos columnas desde 840px. */
+
+.hero {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+  margin-bottom: var(--space-16);
+}
+
+.hero__title {
+  font-size: var(--text-2xl);
+}
+
+.hero__lead {
+  font-size: var(--text-lg);
+  color: var(--texto-secundario);
+  max-width: 56ch;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.hero__image {
+  width: min(100%, 360px);
+  margin: 0 auto;
+}
+
+.how__title {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-6);
+}
+
+.how__grid {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-6);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.how__note {
+  color: var(--texto-secundario);
+  font-size: var(--text-sm);
+}
+
+.page {
+  padding-top: var(--space-4);
+}
+
+.page__title {
+  font-size: var(--text-2xl);
+}
+
+.page__text {
+  color: var(--texto-secundario);
+}
+
+@media (min-width: 840px) {
+  .hero {
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+
+  .how__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .hero__title {
+    font-size: var(--text-3xl);
+  }
+
+  .how__title {
+    font-size: var(--text-3xl);
+  }
+}
+
+/* Texto antes que imagen en móvil: el orden del DOM ya lo garantiza. */

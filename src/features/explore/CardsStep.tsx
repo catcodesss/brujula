@@ -1,0 +1,408 @@
+import { useMemo, useState, type FormEvent } from 'react'
+import { LIBRARY_CARDS } from '../../content/cards'
+import { useSession } from '../../app/useSession'
+import { Alert } from '../../components/Alert'
+import { Button } from '../../components/Button'
+import { Field } from '../../components/Field'
+import { newId } from '../../domain/ids'
+import { LIMITS } from '../../domain/limits'
+import type { SessionCommand } from '../../domain/reducer'
+import type { Card, Selection, SelectionStatus } from '../../domain/types'
+import { normalizeText } from './text'
+
+const STATUS_LABEL: Record<SelectionStatus, string> = {
+  kept: 'Me interesa',
+  unsure: 'No estoy seguro',
+  discarded: 'Dejar de lado',
+}
+
+interface Inverse {
+  /** Comando que deshace el último cambio. */
+  command: SessionCommand
+}
+
+// Paso 2: biblioteca de tarjetas. Seleccionar no equivale a una dirección definitiva.
+export function CardsStep() {
+  const { session, dispatch } = useSession()
+  const [filter, setFilter] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [undoStack, setUndoStack] = useState<Inverse[]>([])
+  const [groupPick, setGroupPick] = useState<string[]>([])
+  const [groupLabel, setGroupLabel] = useState('')
+  const [renames, setRenames] = useState<Record<string, string>>({})
+  const [customLabel, setCustomLabel] = useState('')
+  const [customDescription, setCustomDescription] = useState('')
+
+  const allCards: Card[] = useMemo(
+    () => [...LIBRARY_CARDS, ...session.customCards],
+    [session.customCards],
+  )
+
+  const selectionOf = (cardId: string): Selection | undefined =>
+    session.selections.find((s) => s.cardId === cardId)
+
+  const labelOf = (cardId: string) =>
+    allCards.find((c) => c.id === cardId)?.label ?? 'Tarjeta'
+
+  const needle = normalizeText(filter)
+  const visible = allCards.filter((c) => {
+    if (needle === '') return true
+    return normalizeText(`${c.label} ${c.description}`).includes(needle)
+  })
+  const discarded = session.selections.filter((s) => s.status === 'discarded')
+
+  function run(command: SessionCommand, inverse: SessionCommand | null) {
+    const result = dispatch(command)
+    if (result) {
+      setError(result.message)
+      return false
+    }
+    setError(null)
+    if (inverse) setUndoStack((stack) => [...stack.slice(-19), { command: inverse }])
+    return true
+  }
+
+  function setStatus(card: Card, status: SelectionStatus) {
+    const current = selectionOf(card.id)
+    if (current?.status === status) {
+      // Pulsar el estado activo lo quita: vuelve a la biblioteca sin selección.
+      run(
+        { type: 'selection/remove', cardId: card.id },
+        current
+          ? { type: 'selection/set', cardId: card.id, areaIds: current.areaIds, status: current.status }
+          : null,
+      )
+      return
+    }
+    run(
+      { type: 'selection/set', cardId: card.id, areaIds: current?.areaIds ?? [], status },
+      current
+        ? { type: 'selection/set', cardId: card.id, areaIds: current.areaIds, status: current.status }
+        : { type: 'selection/remove', cardId: card.id },
+    )
+  }
+
+  function undo() {
+    const last = undoStack[undoStack.length - 1]
+    if (!last) return
+    if (run(last.command, null)) setUndoStack((stack) => stack.slice(0, -1))
+  }
+
+  function toggleArea(cardId: string, areaId: string) {
+    const current = selectionOf(cardId)
+    if (!current) return
+    const has = current.areaIds.includes(areaId)
+    const areaIds = has
+      ? current.areaIds.filter((id) => id !== areaId)
+      : [...current.areaIds, areaId]
+    run(
+      { type: 'selection/set', cardId, areaIds, status: current.status },
+      { type: 'selection/set', cardId, areaIds: current.areaIds, status: current.status },
+    )
+  }
+
+  function createGroup() {
+    const label = groupLabel.trim()
+    if (label === '') {
+      setError('Escribe un nombre para el grupo.')
+      return
+    }
+    if (groupPick.length === 0) {
+      setError('Elige al menos una tarjeta para el grupo.')
+      return
+    }
+    const ok = run(
+      { type: 'group/create', group: { id: newId(), label, cardIds: groupPick } },
+      null,
+    )
+    if (ok) {
+      setGroupPick([])
+      setGroupLabel('')
+    }
+  }
+
+  function addCustomCard(event: FormEvent) {
+    event.preventDefault()
+    const label = customLabel.trim()
+    if (label === '') {
+      setError('Escribe el nombre de la tarjeta.')
+      return
+    }
+    if (label.length > LIMITS.label || customDescription.length > LIMITS.text) {
+      setError('El texto supera el límite permitido.')
+      return
+    }
+    const key = normalizeText(label)
+    if (allCards.some((c) => normalizeText(c.label) === key)) {
+      setError('Ya existe una tarjeta con ese nombre.')
+      return
+    }
+    const ok = run(
+      {
+        type: 'card/addCustom',
+        card: { id: newId(), label, description: customDescription.trim(), custom: true },
+      },
+      null,
+    )
+    if (ok) {
+      setCustomLabel('')
+      setCustomDescription('')
+    }
+  }
+
+  const groupable = session.selections.filter((s) => s.status !== 'discarded')
+
+  return (
+    <>
+      <p className="step__text">
+        Elige las tarjetas que resuenan contigo. Son propuestas: puedes editarlas, crear las tuyas
+        y cambiar de opinión. Una selección no es una decisión definitiva.
+      </p>
+
+      <Field id="card-filter" label="Buscar tarjetas" hint="Filtra por nombre o descripción.">
+        {({ id, describedBy }) => (
+          <input
+            id={id}
+            type="search"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            aria-describedby={describedBy}
+          />
+        )}
+      </Field>
+
+      <div className="cards-toolbar">
+        <Button variant="secondary" onClick={undo} disabled={undoStack.length === 0}>
+          Deshacer último cambio
+        </Button>
+      </div>
+
+      {error && <Alert tone="error">{error}</Alert>}
+
+      {visible.length === 0 && <p className="step__text">No hay tarjetas que coincidan con la búsqueda.</p>}
+
+      <ul className="cards-list">
+        {visible.map((card) => {
+          const selection = selectionOf(card.id)
+          const current = selection?.status
+          return (
+            <li key={card.id} className="cards-list__item">
+              <div className="cards-list__head">
+                <h2 className="cards-list__title">
+                  {card.label}
+                  {card.custom && <span className="areas__badge"> propia</span>}
+                </h2>
+                <p className="cards-list__desc">{card.description}</p>
+              </div>
+              <div className="cards-list__statuses" role="group" aria-label={`Estado de ${card.label}`}>
+                {(Object.keys(STATUS_LABEL) as SelectionStatus[]).map((status) => (
+                  <button
+                    key={status}
+                    type="button"
+                    className={`chip${current === status ? ' chip--active' : ''}`}
+                    aria-pressed={current === status}
+                    onClick={() => setStatus(card, status)}
+                  >
+                    {STATUS_LABEL[status]}
+                  </button>
+                ))}
+              </div>
+              {selection && selection.status !== 'discarded' && (
+                <div className="cards-list__areas">
+                  <p className="cards-list__hint">Áreas a las que se relaciona:</p>
+                  {session.areas.length === 0 && (
+                    <p className="cards-list__hint">Añade áreas en el paso 1 para relacionarlas.</p>
+                  )}
+                  {session.areas.map((area) => {
+                    const inputId = `${card.id}-${area.id}`
+                    return (
+                      <div key={area.id} className="areas__item">
+                        <input
+                          id={inputId}
+                          type="checkbox"
+                          checked={selection.areaIds.includes(area.id)}
+                          onChange={() => toggleArea(card.id, area.id)}
+                        />
+                        <label htmlFor={inputId}>{area.label}</label>
+                      </div>
+                    )
+                  })}
+                  {session.groups.length > 0 && (
+                    <div className="field">
+                      <label className="field__label" htmlFor={`${card.id}-group`}>
+                        Grupo
+                      </label>
+                      <select
+                        id={`${card.id}-group`}
+                        value={selection.groupId ?? ''}
+                        onChange={(e) =>
+                          run(
+                            {
+                              type: 'group/assign',
+                              cardId: card.id,
+                              groupId: e.target.value === '' ? null : e.target.value,
+                            },
+                            {
+                              type: 'group/assign',
+                              cardId: card.id,
+                              groupId: selection.groupId,
+                            },
+                          )
+                        }
+                      >
+                        <option value="">Sin grupo</option>
+                        {session.groups.map((g) => (
+                          <option key={g.id} value={g.id}>
+                            {g.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+
+      {discarded.length > 0 && (
+        <section className="cards-section" aria-labelledby="discarded-title">
+          <h2 id="discarded-title" className="step__subtitle">
+            Dejadas de lado ({discarded.length})
+          </h2>
+          <ul className="cards-list">
+            {discarded.map((s) => (
+              <li key={s.cardId} className="cards-list__item">
+                <span>{labelOf(s.cardId)}</span>{' '}
+                <Button
+                  variant="secondary"
+                  onClick={() => run({ type: 'selection/remove', cardId: s.cardId }, null)}
+                >
+                  Recuperar «{labelOf(s.cardId)}»
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="cards-section" aria-labelledby="groups-title">
+        <h2 id="groups-title" className="step__subtitle">
+          Agrupar tarjetas
+        </h2>
+        <p className="cards-list__hint">
+          Los grupos son opcionales. Desagrupar no borra tarjetas.
+        </p>
+        {groupable.length >= 1 && (
+          <fieldset className="areas">
+            <legend>Tarjetas para el nuevo grupo</legend>
+            {groupable.map((s) => {
+              const inputId = `pick-${s.cardId}`
+              return (
+                <div key={s.cardId} className="areas__item">
+                  <input
+                    id={inputId}
+                    type="checkbox"
+                    checked={groupPick.includes(s.cardId)}
+                    onChange={() =>
+                      setGroupPick((picked) =>
+                        picked.includes(s.cardId)
+                          ? picked.filter((id) => id !== s.cardId)
+                          : [...picked, s.cardId],
+                      )
+                    }
+                  />
+                  <label htmlFor={inputId}>{labelOf(s.cardId)}</label>
+                </div>
+              )
+            })}
+            <Field id="group-label" label="Nombre del grupo">
+              {({ id, describedBy }) => (
+                <input
+                  id={id}
+                  type="text"
+                  value={groupLabel}
+                  maxLength={LIMITS.label + 20}
+                  onChange={(e) => setGroupLabel(e.target.value)}
+                  aria-describedby={describedBy}
+                />
+              )}
+            </Field>
+            <Button variant="secondary" onClick={createGroup}>
+              Crear grupo con las seleccionadas
+            </Button>
+          </fieldset>
+        )}
+
+        {session.groups.map((g) => (
+          <div key={g.id} className="group-row">
+            <h3 className="group-row__title">{g.label}</h3>
+            <p className="cards-list__hint">
+              {g.cardIds.map((id) => labelOf(id)).join(', ') || 'Sin tarjetas'}
+            </p>
+            <div className="group-row__actions">
+              <input
+                type="text"
+                aria-label={`Nuevo nombre para ${g.label}`}
+                value={renames[g.id] ?? g.label}
+                onChange={(e) => setRenames((r) => ({ ...r, [g.id]: e.target.value }))}
+              />
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  run(
+                    { type: 'group/rename', groupId: g.id, label: renames[g.id] ?? g.label },
+                    null,
+                  )
+                }
+              >
+                Renombrar grupo
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => run({ type: 'group/delete', groupId: g.id }, null)}
+              >
+                Desagrupar
+              </Button>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="cards-section" aria-labelledby="custom-card-title">
+        <h2 id="custom-card-title" className="step__subtitle">
+          Crear una tarjeta propia
+        </h2>
+        <form onSubmit={addCustomCard} noValidate>
+          <Field id="custom-card-label" label="Nombre de la tarjeta">
+            {({ id, describedBy }) => (
+              <input
+                id={id}
+                type="text"
+                value={customLabel}
+                maxLength={LIMITS.label + 20}
+                onChange={(e) => setCustomLabel(e.target.value)}
+                aria-describedby={describedBy}
+              />
+            )}
+          </Field>
+          <Field id="custom-card-desc" label="Descripción (opcional)">
+            {({ id, describedBy }) => (
+              <textarea
+                id={id}
+                rows={2}
+                value={customDescription}
+                onChange={(e) => setCustomDescription(e.target.value)}
+                aria-describedby={describedBy}
+              />
+            )}
+          </Field>
+          <Button variant="secondary" type="submit">
+            Añadir tarjeta propia
+          </Button>
+        </form>
+      </section>
+    </>
+  )
+}

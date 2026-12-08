@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 768" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="marco"><circle cx="384" cy="384" r="324"/></clipPath>
+  </defs>
+  <g clip-path="url(#marco)">
+    <rect width="768" height="768" fill="#E3EBE2"/>
+    <circle cx="458" cy="222" r="110" fill="#D8BB8D"/>
+    <path d="M0 470 C120 330 260 330 390 465 C460 380 560 330 768 410 L768 768 L0 768 Z" fill="#91AC98"/>
+    <path d="M0 540 C150 450 300 470 420 545 C520 480 620 470 768 510 L768 768 L0 768 Z" fill="#658A79"/>
+    <path d="M465 405 C490 450 450 480 400 500 C330 525 300 560 335 610 C365 655 420 680 395 740 L385 768" fill="none" stroke="#F4F3EE" stroke-width="44" stroke-linecap="round"/>
+    <g fill="none" stroke="#31594E" stroke-width="10" stroke-linecap="round">
+      <path d="M160 640 L160 560 M160 600 L200 555 M160 600 L115 575"/>
+      <path d="M592 625 L592 525 M592 575 L555 540 M592 575 L632 518"/>
+    </g>
+  </g>
+  <circle cx="478" cy="350" r="60" fill="#31594E"/>
+  <circle cx="478" cy="350" r="45" fill="none" stroke="#91AC98" stroke-width="3"/>
+  <polygon points="516,312 470,346 488,362" fill="#D8BB8D"/>
+  <polygon points="440,388 470,346 488,362" fill="#F4F3EE"/>
+  <circle cx="478" cy="350" r="5" fill="#31594E"/>
+</svg>

@@ -1,0 +1,47 @@
+/* Tokens de diseño de Brújula (Fase 1). Sin fuentes remotas. */
+:root {
+  /* Paleta */
+  --petroleo: #31594e;
+  --salvia: #91ac98; /* decorativo: nunca texto pequeño sobre marfil */
+  --marfil: #f4f3ee;
+  --arena: #d8bb8d;
+  --azul: #86adb5;
+  --lavanda: #9da0be;
+
+  --texto: #243a33;
+  --texto-secundario: #52645b;
+  --blanco: #ffffff;
+  --borde: #d4ddd4;
+  --foco: #31594e;
+
+  /* Tipografía */
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-editorial: Georgia, 'Times New Roman', serif;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 44px;
+  --leading: 1.55;
+
+  /* Espaciado */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radios y sombra */
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --shadow-soft: 0 6px 24px rgba(36, 58, 51, 0.08);
+
+  /* Layout */
+  --max-width: 1120px;
+  --target-min: 44px;
+}
