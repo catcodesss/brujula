@@ -3,7 +3,7 @@ import { Card } from '../components/Card'
 import { buttonClass } from '../components/buttonClass'
 import { usePageTitle } from './usePageTitle'
 
-const ASSETS = '/assets/brujula'
+const ASSETS = `${import.meta.env.BASE_URL}assets/brujula`
 
 const HOW_IT_WORKS = [
   {

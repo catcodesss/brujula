@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { UpdateBanner } from '../pwa/UpdateBanner'
 
-const LOGO_PREVIEW = '/assets/brujula/logo.svg'
+const LOGO_PREVIEW = `${import.meta.env.BASE_URL}assets/brujula/logo.svg`
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
