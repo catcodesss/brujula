@@ -2,11 +2,13 @@
 // Cada comando se aplica a una copia; después la sesión completa se valida.
 // Si algo falla, se devuelve un error y la sesión original no cambia.
 // Las eliminaciones con dependientes nunca borran datos en silencio.
+import { notesOf } from './session'
 import { validateSession, type ValidateOptions } from './validate'
 import type {
   Action,
   Area,
   Card,
+  ClinicalNote,
   Direction,
   Rating,
   Selection,
@@ -34,6 +36,7 @@ export type SessionCommand =
   | { type: 'area/remove'; areaId: string; dependents: 'cancel' | 'delete' }
   | { type: 'card/addCustom'; card: Card }
   | { type: 'card/updateCustom'; cardId: string; label: string; description: string }
+  | { type: 'card/setArchived'; cardId: string; archived: boolean }
   | { type: 'selection/set'; cardId: string; areaIds: string[]; status: SelectionStatus }
   | { type: 'selection/remove'; cardId: string }
   | { type: 'group/create'; group: { id: string; label: string; cardIds: string[] } }
@@ -56,6 +59,17 @@ export type SessionCommand =
   | { type: 'action/remove'; actionId: string }
   | { type: 'rating/set'; rating: Rating }
   | { type: 'rating/remove'; ratingId: string }
+  // Fase 8: resumen. `generated` se fija al generar; `edited` es la prosa de la persona.
+  | { type: 'summary/set'; generated: string; edited: string }
+  | { type: 'summary/edit'; edited: string }
+  // Fase 9: notas profesionales. No tocan áreas, direcciones, acciones ni valoraciones.
+  | { type: 'note/add'; note: ClinicalNote }
+  | {
+      type: 'note/update'
+      noteId: string
+      patch: Partial<Pick<ClinicalNote, 'kind' | 'body'>> & { directionId?: string | null }
+    }
+  | { type: 'note/remove'; noteId: string }
 
 export interface AreaDependents {
   directions: number
@@ -173,6 +187,14 @@ function apply(s: Session, cmd: SessionCommand, now: string): Outcome {
         customCards: s.customCards.map((c) =>
           c.id === cmd.cardId ? { ...c, label: cmd.label, description: cmd.description } : c,
         ),
+      })
+    }
+
+    case 'card/setArchived': {
+      // Archivar no borra: selecciones y registros existentes siguen apuntando a la tarjeta.
+      if (!s.customCards.some((c) => c.id === cmd.cardId)) return notFound('la tarjeta')
+      return bump(s, now, {
+        customCards: s.customCards.map((c) => (c.id === cmd.cardId ? { ...c, archived: cmd.archived } : c)),
       })
     }
 
@@ -314,7 +336,77 @@ function apply(s: Session, cmd: SessionCommand, now: string): Outcome {
       if (!s.ratings.some((r) => r.id === cmd.ratingId)) return notFound('la valoración')
       return bump(s, now, { ratings: s.ratings.filter((r) => r.id !== cmd.ratingId) })
     }
+
+    case 'summary/set':
+      return withSummary(s, now, { generated: cmd.generated, edited: cmd.edited })
+
+    case 'summary/edit':
+      return withSummary(s, now, { generated: s.summary.generated, edited: cmd.edited })
+
+    case 'note/add': {
+      if (isBlank(cmd.note.body)) return required('La nota necesita texto.')
+      if (cmd.note.directionId !== undefined && !s.directions.some((d) => d.id === cmd.note.directionId)) {
+        return notFound('la dirección vinculada')
+      }
+      return bumpNotes(s, now, { clinicalNotes: [...notesOf(s), cmd.note] })
+    }
+
+    case 'note/update': {
+      const notes = notesOf(s)
+      const current = notes.find((n) => n.id === cmd.noteId)
+      if (!current) return notFound('la nota')
+      if (cmd.patch.body !== undefined && isBlank(cmd.patch.body)) {
+        return required('La nota necesita texto.')
+      }
+      const { directionId, ...rest } = cmd.patch
+      const next: ClinicalNote = { ...current, ...rest, id: current.id, sessionId: current.sessionId, createdAt: current.createdAt, updatedAt: now }
+      if (directionId === null) delete next.directionId
+      else if (directionId !== undefined) next.directionId = directionId
+      if (next.directionId !== undefined && !s.directions.some((d) => d.id === next.directionId)) {
+        return notFound('la dirección vinculada')
+      }
+      return bumpNotes(s, now, {
+        clinicalNotes: notes.map((n) => (n.id === cmd.noteId ? next : n)),
+      })
+    }
+
+    case 'note/remove': {
+      const notes = notesOf(s)
+      if (!notes.some((n) => n.id === cmd.noteId)) return notFound('la nota')
+      return bumpNotes(s, now, { clinicalNotes: notes.filter((n) => n.id !== cmd.noteId) })
+    }
   }
+}
+
+/**
+ * Cambios en notas profesionales. No son datos del resumen: si el resumen estaba al día,
+ * sigue al día después del cambio.
+ */
+function bumpNotes(s: Session, now: string, changes: Partial<Session>): Session {
+  const next = bump(s, now, changes)
+  const wasCurrent = s.summary.basisRevision === s.revision
+  return wasCurrent ? { ...next, summary: { ...next.summary, basisRevision: next.revision } } : next
+}
+
+/**
+ * Cambia el resumen y actualiza `basisRevision` a la nueva revisión: el resumen queda al día
+ * con los datos actuales. Cualquier cambio posterior en datos lo deja desactualizado.
+ */
+function withSummary(
+  s: Session,
+  now: string,
+  parts: { generated: string; edited: string },
+): Session {
+  const next = bump(s, now, {
+    summary: {
+      generated: parts.generated,
+      edited: parts.edited,
+      isEdited: parts.edited.trim() !== '',
+      updatedAt: now,
+      basisRevision: s.revision + 1,
+    },
+  })
+  return next
 }
 
 export function reduceSession(

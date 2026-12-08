@@ -17,7 +17,7 @@ import { newId } from '../domain/ids'
 import { reduceSession, type DomainError, type SessionCommand } from '../domain/reducer'
 import { createSession } from '../domain/session'
 import { nowIso } from '../domain/time'
-import type { Session } from '../domain/types'
+import type { Session, SessionMode } from '../domain/types'
 import { StorageError } from '../storage/errors'
 import { SessionContext, type SessionContextValue } from './sessionContextObject'
 import { type ConsentChoice } from '../storage/consent'
@@ -59,6 +59,8 @@ export function SessionProvider({ children, storageFactory }: SessionProviderPro
   const [savedRevision, setSavedRevision] = useState<number | null>(null)
   const [storageError, setStorageError] = useState<string | null>(null)
   const [repositoryReady, setRepositoryReady] = useState(false)
+  // Ejemplo ficticio en memoria (Fase 9). Nunca se guarda ni aparece en el historial.
+  const [isDemo, setIsDemo] = useState(false)
 
   const factory = storageFactory ?? defaultFactory()
   const repoPromise = useRef<Promise<SessionRepository | null> | null>(null)
@@ -118,11 +120,18 @@ export function SessionProvider({ children, storageFactory }: SessionProviderPro
 
   const hasSavedCopy = savedRevision !== null
   const hasUnsavedChanges =
-    hasContent(session) && (savedRevision === null || savedRevision !== session.revision)
+    !isDemo && hasContent(session) && (savedRevision === null || savedRevision !== session.revision)
+
+  const DEMO_NOT_SAVED =
+    'Este ejemplo es ficticio y no se guarda. Crea una exploración nueva para guardar tus datos.'
 
   // Persistencia explícita. Nunca escribe sin consentimiento.
   const persist = useCallback(
     async (current: Session, expected: number | null): Promise<boolean> => {
+      if (isDemo) {
+        setStorageError(DEMO_NOT_SAVED)
+        return false
+      }
       const repo = await getRepository()
       if (!repo) return false
       try {
@@ -136,18 +145,26 @@ export function SessionProvider({ children, storageFactory }: SessionProviderPro
         return false
       }
     },
-    [getRepository],
+    [getRepository, isDemo],
   )
 
   const saveNow = useCallback(async () => {
+    if (isDemo) {
+      setStorageError(DEMO_NOT_SAVED)
+      return false
+    }
     if (consent !== 'save-on-device') {
       setStorageError('Para guardar, elige "Guardar en este navegador".')
       return false
     }
     return persist(session, savedRevision)
-  }, [consent, persist, session, savedRevision])
+  }, [consent, isDemo, persist, session, savedRevision])
 
   const enableSaveAndSave = useCallback(async () => {
+    if (isDemo) {
+      setStorageError(DEMO_NOT_SAVED)
+      return false
+    }
     const repo = await getRepository()
     if (!repo) return false
     try {
@@ -158,7 +175,7 @@ export function SessionProvider({ children, storageFactory }: SessionProviderPro
     }
     setConsentState('save-on-device')
     return persist(session, savedRevision)
-  }, [getRepository, persist, session, savedRevision])
+  }, [getRepository, isDemo, persist, session, savedRevision])
 
   const chooseConsent = useCallback(
     async (choice: ConsentChoice) => {
@@ -217,6 +234,7 @@ export function SessionProvider({ children, storageFactory }: SessionProviderPro
         setSession(loaded)
         setSavedRevision(loaded.revision)
         setStorageError(null)
+        setIsDemo(false)
         return true
       } catch (error) {
         setStorageError(toMessage(error))
@@ -266,11 +284,73 @@ export function SessionProvider({ children, storageFactory }: SessionProviderPro
     [getRepository, session.id],
   )
 
-  const newSession = useCallback(() => {
-    setSession(createSession({ id: newId(), now: nowIso() }))
+  const newSession = useCallback((mode?: SessionMode) => {
+    setSession(createSession({ id: newId(), now: nowIso(), mode }))
     setSavedRevision(null)
     setStorageError(null)
+    setIsDemo(false)
   }, [])
+
+  /** Carga un ejemplo ficticio solo en memoria. No se guarda automáticamente. */
+  const loadDemo = useCallback((demo: Session) => {
+    setSession(demo)
+    setSavedRevision(null)
+    setStorageError(null)
+    setIsDemo(true)
+  }, [])
+
+  /**
+   * Sustituye la sesión en memoria por una importada. Nunca se fusiona: el llamador ya
+   * resolvió los conflictos. Sin copia guardada, así que guardar exige una decisión nueva.
+   */
+  const importSession = useCallback((imported: Session) => {
+    setSession(imported)
+    setSavedRevision(null)
+    setStorageError(null)
+    setIsDemo(false)
+  }, [])
+
+  /**
+   * Restaura una revisión anterior como NUEVA revisión (no reescribe el historial).
+   * Requiere que la sesión esté guardada y consentimiento de guardado.
+   */
+  const restoreRevision = useCallback(
+    async (snapshot: Session): Promise<boolean> => {
+      if (savedRevision === null) {
+        setStorageError('Guarda la sesión antes de restaurar una revisión.')
+        return false
+      }
+      const restored: Session = {
+        ...snapshot,
+        id: session.id,
+        createdAt: session.createdAt,
+        revision: Math.max(session.revision, savedRevision) + 1,
+        updatedAt: nowIso(),
+      }
+      if (consent !== 'save-on-device') {
+        setStorageError('Para restaurar en este navegador, elige "Guardar en este navegador".')
+        return false
+      }
+      const ok = await persist(restored, savedRevision)
+      if (ok) setSession(restored)
+      return ok
+    },
+    [consent, persist, savedRevision, session.createdAt, session.id, session.revision],
+  )
+
+  /** Borra solo el historial de revisiones de la sesión actual. La sesión se conserva. */
+  const deleteRevisions = useCallback(async (): Promise<boolean> => {
+    const repo = await getRepository()
+    if (!repo) return false
+    try {
+      await repo.deleteRevisions(session.id)
+      setStorageError(null)
+      return true
+    } catch (error) {
+      setStorageError(toMessage(error))
+      return false
+    }
+  }, [getRepository, session.id])
 
   const purgeAll = useCallback(async () => {
     const repo = await getRepository()
@@ -283,6 +363,7 @@ export function SessionProvider({ children, storageFactory }: SessionProviderPro
     }
     setConsentState('session-only')
     setSavedRevision(null)
+    setIsDemo(false)
     setSession(createSession({ id: newId(), now: nowIso() }))
     setStorageError(null)
     return true
@@ -310,6 +391,7 @@ export function SessionProvider({ children, storageFactory }: SessionProviderPro
       hasSavedCopy,
       hasUnsavedChanges,
       storageError,
+      isDemo,
       dispatch,
       setStep,
       saveNow,
@@ -321,6 +403,10 @@ export function SessionProvider({ children, storageFactory }: SessionProviderPro
       duplicateSaved,
       deleteSaved,
       newSession,
+      loadDemo,
+      importSession,
+      restoreRevision,
+      deleteRevisions,
       purgeAll,
       getRepository: getRepo,
       repositoryReady,
@@ -331,6 +417,7 @@ export function SessionProvider({ children, storageFactory }: SessionProviderPro
       hasSavedCopy,
       hasUnsavedChanges,
       storageError,
+      isDemo,
       dispatch,
       setStep,
       saveNow,
@@ -342,6 +429,10 @@ export function SessionProvider({ children, storageFactory }: SessionProviderPro
       duplicateSaved,
       deleteSaved,
       newSession,
+      loadDemo,
+      importSession,
+      restoreRevision,
+      deleteRevisions,
       purgeAll,
       getRepo,
       repositoryReady,

@@ -10,19 +10,25 @@ import { AreasStep } from './AreasStep'
 import { CardsStep } from './CardsStep'
 import { ContextStep } from './ContextStep'
 import { DirectionsStep } from './DirectionsStep'
+import { ActionsStep } from './ActionsStep'
+import { MapStep } from './MapStep'
 import { SaveBar } from './SaveBar'
+import { SummaryStep } from './SummaryStep'
 
 const TOTAL_STEPS = 7
-const LAST_REACHABLE_STEP = 4
+const LAST_REACHABLE_STEP = 7
 
 const STEP_TITLES: Record<number, string> = {
   1: 'Explora lo que te importa',
   2: 'Elige tarjetas que resuenen contigo',
   3: 'Define una dirección',
   4: 'Describe el contexto',
+  5: 'Mira tus valoraciones (opcional)',
+  6: 'Planea acciones pequeñas',
+  7: 'Mi brújula personal',
 }
 
-// Flujo /explorar. Pasos 1–4 implementados; 5–7 llegarán en fases posteriores.
+// Flujo /explorar. Pasos 1–7. El 7 es el resumen y la exportación (Fase 8).
 export function ExplorePage() {
   usePageTitle('Explorar')
   const { session, setStep, hasUnsavedChanges } = useSession()
@@ -83,7 +89,8 @@ export function ExplorePage() {
                     <Button variant="secondary" onClick={forward}>
                       Omitir este paso
                     </Button>
-                    <Button onClick={forward}>Siguiente</Button>
+                    {/* En el paso 4 el texto evita chocar con los botones "Siguiente" de sus preguntas. */}
+                    <Button onClick={forward}>{step === 4 ? 'Ir al mapa' : 'Siguiente'}</Button>
                   </>
                 )}
                 {step === LAST_REACHABLE_STEP && (
@@ -100,14 +107,12 @@ export function ExplorePage() {
         {step === 1 && <AreasStep />}
         {step === 2 && <CardsStep />}
         {step === 3 && <DirectionsStep onEditingChange={setEditingDirection} />}
-        {step === LAST_REACHABLE_STEP && <ContextStep />}
+        {step === 4 && <ContextStep />}
+        {step === 5 && <MapStep />}
+        {step === 6 && <ActionsStep />}
+        {step === LAST_REACHABLE_STEP && <SummaryStep />}
       </StepLayout>
 
-      {step === LAST_REACHABLE_STEP && (
-        <p className="step__text">
-          Por ahora el recorrido termina aquí. Los pasos siguientes se añadirán más adelante.
-        </p>
-      )}
 
       <SaveBar />
       <ExitDialog open={exitOpen} onClose={() => setExitOpen(false)} onExit={() => navigate('/')} />

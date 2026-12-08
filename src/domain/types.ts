@@ -36,6 +36,10 @@ export interface Card {
   label: string
   description: string
   custom: boolean
+  /** Tarjeta propia archivada: no se ofrece para elegir, pero sus registros se conservan. */
+  archived?: boolean
+  /** Id de la tarjeta base de la que se duplicó. Solo informativo. */
+  duplicatedFrom?: string
 }
 
 /** Selección de una tarjeta. No equivale a una dirección definitiva. */
@@ -92,11 +96,37 @@ export interface Rating {
   recordedAt: string
 }
 
+export const CLINICAL_NOTE_KINDS = ['observation', 'hypothesis', 'decision'] as const
+export type ClinicalNoteKind = (typeof CLINICAL_NOTE_KINDS)[number]
+
+/**
+ * Nota profesional (Fase 9). Fuente distinta del autorreporte: nunca se mezcla con
+ * directions/actions/ratings y editarla no modifica esos datos.
+ */
+export interface ClinicalNote {
+  id: string
+  sessionId: string
+  directionId?: string
+  kind: ClinicalNoteKind
+  body: string
+  createdAt: string
+  updatedAt: string
+}
+
 export interface SessionSummary {
+  /** Texto generado de forma determinista a partir de los datos. */
   generated: string
+  /** Prosa escrita por la persona. Se conserva separada del generado. */
   edited: string
+  /** true si `edited` contiene texto. Se deriva de `edited` al guardarlo. */
   isEdited: boolean
   updatedAt: string | null
+  /**
+   * Revisión de la sesión sobre la que se generó `generated` (Fase 8).
+   * Si la sesión tiene otra revisión, el resumen está desactualizado.
+   * Ausente en sesiones anteriores: se trata como desactualizado si hay texto generado.
+   */
+  basisRevision?: number
 }
 
 export interface Session {
@@ -115,6 +145,11 @@ export interface Session {
   directions: Direction[]
   actions: Action[]
   ratings: Rating[]
+  /**
+   * Notas profesionales (Fase 9). Campo opcional: en sesiones anteriores está ausente
+   * y se trata como lista vacía (`notesOf`). Al crear sesiones se escribe `[]`.
+   */
+  clinicalNotes?: ClinicalNote[]
   summary: SessionSummary
   status: SessionStatus
   step: number

@@ -1,6 +1,6 @@
 import { createContext } from 'react'
 import type { DomainError, SessionCommand } from '../domain/reducer'
-import type { Session } from '../domain/types'
+import type { Session, SessionMode } from '../domain/types'
 import type { ConsentChoice } from '../storage/consent'
 import type { SessionRepository } from '../storage/repository'
 
@@ -12,6 +12,8 @@ export interface SessionContextValue {
   /** true si hay contenido que no está guardado (o cambió desde el último guardado). */
   hasUnsavedChanges: boolean
   storageError: string | null
+  /** true mientras se muestra un ejemplo ficticio en memoria. Nunca se guarda. */
+  isDemo: boolean
   dispatch: (command: SessionCommand) => DomainError | null
   setStep: (step: number) => void
   /** Guarda en este navegador. Requiere consentimiento de guardado. */
@@ -27,7 +29,16 @@ export interface SessionContextValue {
   openSaved: (id: string) => Promise<boolean>
   duplicateSaved: (id: string) => Promise<string | null>
   deleteSaved: (id: string) => Promise<boolean>
-  newSession: () => void
+  /** Nueva sesión vacía. `mode` por defecto es consultante. */
+  newSession: (mode?: SessionMode) => void
+  /** Muestra un ejemplo ficticio solo en memoria (banner de demo). */
+  loadDemo: (demo: Session) => void
+  /** Sustituye la sesión actual por una importada ya validada y con IDs resueltos. */
+  importSession: (imported: Session) => void
+  /** Restaura una revisión como nueva revisión y la guarda. */
+  restoreRevision: (snapshot: Session) => Promise<boolean>
+  /** Borra solo las revisiones de la sesión actual. */
+  deleteRevisions: () => Promise<boolean>
   /** Borra todos los datos locales (sesiones, revisiones, consentimiento) y verifica. */
   purgeAll: () => Promise<boolean>
   /** Repositorio para listados (historial). Null si no hay consentimiento o no está disponible. */

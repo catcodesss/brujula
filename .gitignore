@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Artefactos de pruebas E2E (regenerables)
+test-results/
+playwright-report/

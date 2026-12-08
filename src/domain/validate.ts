@@ -3,6 +3,7 @@
 import { isUuid } from './ids'
 import { LIMITS } from './limits'
 import {
+  CLINICAL_NOTE_KINDS,
   DIRECTION_ORIGINS,
   SCHEMA_VERSION,
   SELECTION_STATUSES,
@@ -109,6 +110,9 @@ export function validateSession(input: unknown, options: ValidateOptions = {}): 
     checkText(issues, 'summary.edited', summary.edited, LIMITS.text)
     if (!isBool(summary.isEdited)) issues.push('summary.isEdited: debe ser booleano')
     if (summary.updatedAt !== null) checkIsoUtc(issues, 'summary.updatedAt', summary.updatedAt)
+    if (summary.basisRevision !== undefined && !isNonNegInt(summary.basisRevision)) {
+      issues.push('summary.basisRevision: entero no negativo')
+    }
   }
 
   const lists = {
@@ -156,6 +160,8 @@ export function validateSession(input: unknown, options: ValidateOptions = {}): 
     checkText(issues, `customCards[${i}].label`, c.label, LIMITS.label, true)
     checkText(issues, `customCards[${i}].description`, c.description, LIMITS.text)
     if (c.custom !== true) issues.push(`customCards[${i}].custom: debe ser true`)
+    if (c.archived !== undefined && !isBool(c.archived)) issues.push(`customCards[${i}].archived: debe ser booleano`)
+    if (c.duplicatedFrom !== undefined && typeof c.duplicatedFrom !== "string") issues.push(`customCards[${i}].duplicatedFrom: debe ser texto`)
   })
 
   selections.forEach((sel, i) => {
@@ -253,6 +259,25 @@ export function validateSession(input: unknown, options: ValidateOptions = {}): 
     checkText(issues, `${path}.context`, r.context, LIMITS.text)
     checkIsoUtc(issues, `${path}.recordedAt`, r.recordedAt)
   })
+
+  // Notas profesionales (Fase 9). Campo opcional: ausente equivale a lista vacía.
+  if (s.clinicalNotes !== undefined && checkArray(issues, 'clinicalNotes', s.clinicalNotes)) {
+    checkUniqueIds(issues, 'clinicalNotes', s.clinicalNotes as unknown[])
+    ;(s.clinicalNotes as unknown[]).forEach((n, i) => {
+      if (!isObj(n)) return issues.push(`clinicalNotes[${i}]: debe ser un objeto`)
+      const path = `clinicalNotes[${i}]`
+      if (n.sessionId !== s.id) issues.push(`${path}.sessionId: no pertenece a esta sesión`)
+      if (!CLINICAL_NOTE_KINDS.includes(n.kind as never)) issues.push(`${path}.kind: no válido`)
+      if (n.directionId !== undefined) {
+        if (typeof n.directionId !== 'string' || !directionIds.has(n.directionId)) {
+          issues.push(`${path}.directionId: referencia a dirección inexistente`)
+        }
+      }
+      checkText(issues, `${path}.body`, n.body, LIMITS.text, true)
+      checkIsoUtc(issues, `${path}.createdAt`, n.createdAt)
+      checkIsoUtc(issues, `${path}.updatedAt`, n.updatedAt)
+    })
+  }
 
   if (issues.length > 0) return { ok: false, issues }
   return { ok: true, session: input as unknown as Session }

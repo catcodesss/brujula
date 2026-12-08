@@ -77,3 +77,15 @@
 }
 
 /* Texto antes que imagen en móvil: el orden del DOM ya lo garantiza. */
+
+/* Página Acerca de */
+.page__subtitle {
+  font-size: 1.25rem;
+  margin: 2rem 0 0.5rem;
+}
+
+.page__list {
+  padding-left: 1.25rem;
+  max-width: 70ch;
+  line-height: 1.6;
+}

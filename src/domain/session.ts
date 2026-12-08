@@ -1,6 +1,16 @@
 import { newId } from './ids'
 import { detectTimeZone } from './time'
-import { SCHEMA_VERSION, type Session, type SessionMode } from './types'
+import {
+  SCHEMA_VERSION,
+  type ClinicalNote,
+  type Session,
+  type SessionMode,
+} from './types'
+
+/** Notas profesionales de una sesión. Sesiones anteriores a la fase 9 no tienen el campo: lista vacía. */
+export function notesOf(session: Session): ClinicalNote[] {
+  return session.clinicalNotes ?? []
+}
 
 export interface CreateSessionInput {
   /** Por defecto, un UUID nuevo. */
@@ -29,6 +39,7 @@ export function createSession(input: CreateSessionInput): Session {
     directions: [],
     actions: [],
     ratings: [],
+    clinicalNotes: [],
     summary: { generated: '', edited: '', isEdited: false, updatedAt: null },
     status: 'draft',
     step: 0,

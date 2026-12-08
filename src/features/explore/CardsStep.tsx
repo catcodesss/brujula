@@ -30,6 +30,7 @@ export function CardsStep() {
   const [groupPick, setGroupPick] = useState<string[]>([])
   const [groupLabel, setGroupLabel] = useState('')
   const [renames, setRenames] = useState<Record<string, string>>({})
+  const [editing, setEditing] = useState<{ cardId: string; label: string; description: string } | null>(null)
   const [customLabel, setCustomLabel] = useState('')
   const [customDescription, setCustomDescription] = useState('')
 
@@ -46,6 +47,8 @@ export function CardsStep() {
 
   const needle = normalizeText(filter)
   const visible = allCards.filter((c) => {
+    // Las archivadas salen de la biblioteca salvo que ya tengan una selección registrada.
+    if (c.archived && !selectionOf(c.id)) return false
     if (needle === '') return true
     return normalizeText(`${c.label} ${c.description}`).includes(needle)
   })
@@ -86,6 +89,55 @@ export function CardsStep() {
     const last = undoStack[undoStack.length - 1]
     if (!last) return
     if (run(last.command, null)) setUndoStack((stack) => stack.slice(0, -1))
+  }
+
+  function duplicateCard(card: Card) {
+    let label = `${card.label} (copia)`
+    let n = 2
+    while (allCards.some((c) => normalizeText(c.label) === normalizeText(label))) {
+      label = `${card.label} (copia ${n})`
+      n += 1
+    }
+    run(
+      {
+        type: 'card/addCustom',
+        card: {
+          id: newId(),
+          label: label.slice(0, LIMITS.label),
+          description: card.description,
+          custom: true,
+          duplicatedFrom: card.id,
+        },
+      },
+      null,
+    )
+  }
+
+  function setArchived(card: Card, archived: boolean) {
+    run({ type: 'card/setArchived', cardId: card.id, archived }, null)
+  }
+
+  function saveEdit() {
+    if (!editing) return
+    const label = editing.label.trim()
+    if (label === '') {
+      setError('La tarjeta necesita un nombre.')
+      return
+    }
+    if (label.length > LIMITS.label || editing.description.length > LIMITS.text) {
+      setError('El texto supera el límite permitido.')
+      return
+    }
+    const key = normalizeText(label)
+    if (allCards.some((c) => c.id !== editing.cardId && normalizeText(c.label) === key)) {
+      setError('Ya existe una tarjeta con ese nombre.')
+      return
+    }
+    const ok = run(
+      { type: 'card/updateCustom', cardId: editing.cardId, label, description: editing.description.trim() },
+      null,
+    )
+    if (ok) setEditing(null)
   }
 
   function toggleArea(cardId: string, areaId: string) {
@@ -191,6 +243,7 @@ export function CardsStep() {
                 <h2 className="cards-list__title">
                   {card.label}
                   {card.custom && <span className="areas__badge"> propia</span>}
+                  {card.archived && <span className="areas__badge"> archivada</span>}
                 </h2>
                 <p className="cards-list__desc">{card.description}</p>
               </div>
@@ -207,6 +260,58 @@ export function CardsStep() {
                   </button>
                 ))}
               </div>
+              <div className="cards-list__actions">
+                {!card.custom && (
+                  <Button variant="secondary" onClick={() => duplicateCard(card)}>
+                    Duplicar «{card.label}»
+                  </Button>
+                )}
+                {card.custom && editing?.cardId !== card.id && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => setEditing({ cardId: card.id, label: card.label, description: card.description })}
+                  >
+                    Editar «{card.label}»
+                  </Button>
+                )}
+                {card.custom && (
+                  <Button variant="secondary" onClick={() => setArchived(card, !card.archived)}>
+                    {card.archived ? `Restaurar «${card.label}»` : `Archivar «${card.label}»`}
+                  </Button>
+                )}
+              </div>
+              {card.custom && editing?.cardId === card.id && (
+                <div className="cards-list__edit">
+                  <Field id={`edit-label-${card.id}`} label="Nombre de la tarjeta">
+                    {({ id, describedBy }) => (
+                      <input
+                        id={id}
+                        type="text"
+                        value={editing.label}
+                        maxLength={LIMITS.label + 20}
+                        onChange={(e) => setEditing({ ...editing, label: e.target.value })}
+                        aria-describedby={describedBy}
+                      />
+                    )}
+                  </Field>
+                  <Field id={`edit-desc-${card.id}`} label="Descripción">
+                    {({ id, describedBy }) => (
+                      <textarea
+                        id={id}
+                        value={editing.description}
+                        onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                        aria-describedby={describedBy}
+                      />
+                    )}
+                  </Field>
+                  <div className="cards-list__actions">
+                    <Button onClick={saveEdit}>Guardar cambios</Button>
+                    <Button variant="secondary" onClick={() => setEditing(null)}>
+                      Cancelar
+                    </Button>
+                  </div>
+                </div>
+              )}
               {selection && selection.status !== 'discarded' && (
                 <div className="cards-list__areas">
                   <p className="cards-list__hint">Áreas a las que se relaciona:</p>

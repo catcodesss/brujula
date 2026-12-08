@@ -1,0 +1,161 @@
+/* Fases 6 y 7: mapa subjetivo y acciones. Sin animaciones; colores con contraste de texto. */
+
+.map-step,
+.actions-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.map-list,
+.action-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.map-list__item,
+.action-list__item {
+  border: 1px solid var(--borde);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  background: var(--blanco);
+}
+
+.map-list__title,
+.action-list__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.map-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.radial-map {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+
+.radial-map__ring {
+  fill: none;
+  stroke: var(--borde);
+  stroke-width: 1;
+}
+
+.radial-map__axis {
+  stroke: var(--texto-secundario);
+  stroke-width: 1;
+}
+
+.radial-map__number {
+  fill: var(--texto);
+  font-size: 14px;
+  font-family: var(--font-body);
+}
+
+.radial-map__point {
+  fill: var(--petroleo);
+  stroke: var(--blanco);
+  stroke-width: 2;
+}
+
+.simple-axes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 480px;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.simple-axes__row {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.simple-axes__track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--borde);
+  overflow: hidden;
+}
+
+.simple-axes__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--petroleo);
+}
+
+.map-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.map-table caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.map-table th,
+.map-table td {
+  text-align: left;
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--borde);
+  vertical-align: top;
+}
+
+.map-axes-choice {
+  border: 1px solid var(--borde);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+}
+
+.action-form {
+  border: 1px solid var(--borde);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: var(--blanco);
+}
+
+.example {
+  border: 1px solid var(--borde);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+}
+
+.example summary {
+  cursor: pointer;
+  min-height: var(--target-min);
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--petroleo);
+}
+
+.example summary:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.action-list__item dd ul,
+.example ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+}

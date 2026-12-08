@@ -1,0 +1,140 @@
+/* Espacio profesional (Fase 9). Móvil primero; sin desbordamiento horizontal a 320 px. */
+
+.pro {
+  max-width: 100%;
+}
+
+.demo-banner {
+  border: 2px dashed var(--petroleo);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-4) 0;
+  background: var(--marfil);
+}
+
+.pro-layout {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.pro-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.pro-nav__button {
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--borde);
+  border-radius: var(--radius-sm);
+  background: var(--blanco);
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pro-nav__button[aria-current='page'] {
+  background: var(--petroleo);
+  color: var(--blanco);
+  border-color: var(--petroleo);
+}
+
+.pro-main {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pro-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+  margin: var(--space-4) 0;
+}
+
+.pro-filters .field {
+  min-width: 0;
+  flex: 1 1 10rem;
+}
+
+.pro-detail {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+}
+
+.pro-panel {
+  border: 1px solid var(--borde);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  background: var(--blanco);
+  margin-top: var(--space-6);
+  min-width: 0;
+}
+
+.pro-panel__title {
+  font-family: var(--font-editorial);
+  font-size: var(--text-xl);
+  margin: 0 0 var(--space-2);
+  color: var(--petroleo);
+}
+
+.pro-panel__source {
+  font-size: var(--text-sm);
+  color: var(--texto-secundario);
+  margin: 0 0 var(--space-3);
+}
+
+.pro-panel--notes {
+  border-color: var(--arena);
+}
+
+.note-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0;
+}
+
+.note-list__item {
+  border-top: 1px solid var(--borde);
+  padding: var(--space-3) 0;
+  overflow-wrap: anywhere;
+}
+
+.note-list__meta {
+  font-size: var(--text-sm);
+  color: var(--texto-secundario);
+  margin: 0 0 var(--space-1);
+}
+
+.note-list__body {
+  margin: 0 0 var(--space-2);
+  white-space: pre-wrap;
+}
+
+.note-form {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 840px) {
+  .pro-layout {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .pro-nav ul {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .pro-detail {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

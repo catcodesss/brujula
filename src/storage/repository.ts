@@ -54,6 +54,8 @@ export interface SessionRepository {
   delete(id: string): Promise<void>
   addRevision(session: Session): Promise<RevisionRecord>
   listRevisions(sessionId: string): Promise<RevisionRecord[]>
+  /** Borra solo las revisiones de una sesión; la sesión se conserva. */
+  deleteRevisions(sessionId: string): Promise<void>
   /** Borra sesiones, revisiones y consentimiento, y verifica que no queda nada. */
   purge(): Promise<void>
   close(): void
@@ -292,6 +294,21 @@ function createRepository(db: IDBDatabase): SessionRepository {
             return
           }
           found.push(cursor.value as RevisionRecord)
+          cursor.continue()
+        }
+      })
+    },
+
+    deleteRevisions(sessionId) {
+      return runTransaction<void>(db, [STORE_REVISIONS], 'readwrite', (tx, done) => {
+        const cursorReq = tx.objectStore(STORE_REVISIONS).index(INDEX_SESSION_ID).openCursor(sessionId)
+        cursorReq.onsuccess = () => {
+          const cursor = cursorReq.result
+          if (!cursor) {
+            done(undefined)
+            return
+          }
+          cursor.delete()
           cursor.continue()
         }
       })

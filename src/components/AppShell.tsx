@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { UpdateBanner } from '../pwa/UpdateBanner'
 
 const LOGO_PREVIEW = '/assets/brujula/logo.svg'
 
@@ -23,6 +24,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               </li>
               <li>
                 <NavLink to="/profesional">Espacio profesional</NavLink>
+              </li>
+              <li>
+                <NavLink to="/comparar">Comparar</NavLink>
               </li>
             </ul>
           </nav>
@@ -54,6 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </p>
         </div>
       </footer>
+      <UpdateBanner />
     </div>
   )
 }

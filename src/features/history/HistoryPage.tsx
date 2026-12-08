@@ -11,6 +11,26 @@ import type { SessionListItem } from '../../storage/repository'
 const STATUS_TEXT = { draft: 'En borrador', completed: 'Completada' } as const
 const MODE_TEXT = { consultant: 'Consultante', professional: 'Profesional' } as const
 
+type RepositoryLoader = ReturnType<typeof useSession>['getRepository']
+
+interface LoadResult {
+  items: SessionListItem[]
+  error: string | null
+}
+
+async function loadItems(getRepository: RepositoryLoader): Promise<LoadResult> {
+  const repo = await getRepository()
+  if (!repo) return { items: [], error: null }
+  try {
+    return { items: await repo.list(), error: null }
+  } catch (error) {
+    return {
+      items: [],
+      error: error instanceof Error ? error.message : 'No se pudo leer el historial.',
+    }
+  }
+}
+
 // Historial: solo sesiones guardadas en este navegador, con consentimiento.
 export function HistoryPage() {
   usePageTitle('Historial')
@@ -23,23 +43,23 @@ export function HistoryPage() {
   const [message, setMessage] = useState<string | null>(null)
 
   const reload = useCallback(async () => {
-    const repo = await getRepository()
-    if (!repo) {
-      setItems([])
-      return
-    }
-    try {
-      setItems(await repo.list())
-      setLoadError(null)
-    } catch (error) {
-      setLoadError(error instanceof Error ? error.message : 'No se pudo leer el historial.')
-      setItems([])
-    }
+    const result = await loadItems(getRepository)
+    setItems(result.items)
+    setLoadError(result.error)
   }, [getRepository])
 
+  // La carga se resuelve en una promesa y solo entonces actualiza el estado (no dentro del efecto).
   useEffect(() => {
-    void reload()
-  }, [reload, session.revision, hasSavedCopy])
+    let active = true
+    void loadItems(getRepository).then((result) => {
+      if (!active) return
+      setItems(result.items)
+      setLoadError(result.error)
+    })
+    return () => {
+      active = false
+    }
+  }, [getRepository, session.revision, hasSavedCopy])
 
   async function open(id: string) {
     if (await openSaved(id)) navigate('/explorar')

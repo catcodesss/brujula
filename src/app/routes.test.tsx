@@ -35,19 +35,25 @@ describe('rutas (smoke)', () => {
     )
   })
 
+  it('/profesional muestra el espacio profesional con su aviso de acceso local', () => {
+    renderAt('/profesional')
+    expect(screen.getByRole('heading', { level: 1, name: 'Espacio profesional' })).toBeInTheDocument()
+    expect(screen.getByText(/No es una autenticación ni una barrera de seguridad/)).toBeInTheDocument()
+  })
+
   it('muestra la elección de guardado en /explorar con "Usar sin guardar" marcada', () => {
     renderAt('/explorar')
     expect(screen.getByRole('radio', { name: /Usar sin guardar/ })).toBeChecked()
     expect(screen.getByRole('radio', { name: /Guardar en este navegador/ })).not.toBeChecked()
   })
 
-  it.each([
-    ['/profesional', 'Espacio profesional', '09'],
-    ['/acerca', 'Acerca de', '11'],
-  ])('muestra el shell pendiente de %s', (path, title) => {
-    renderAt(path)
-    expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument()
-    expect(screen.getByText(/pendiente de implementación/i)).toBeInTheDocument()
+  it('muestra Acerca de con los límites del producto y sin promesas clínicas ni de cifrado', () => {
+    renderAt('/acerca')
+    expect(screen.getByRole('heading', { level: 1, name: 'Acerca de Brújula' })).toBeInTheDocument()
+    const text = document.querySelector('main')?.textContent ?? ''
+    expect(text).toMatch(/No es una prueba psicológica/)
+    expect(text).toMatch(/IndexedDB no cifra/)
+    expect(text).not.toMatch(/pendiente de implementación/i)
   })
 
   it('muestra historial y privacidad reales', () => {

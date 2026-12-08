@@ -1,0 +1,25 @@
+/* Aviso de actualización (Fase 11). */
+.update-banner {
+  position: fixed;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 50;
+  max-width: 40rem;
+  margin: 0 auto;
+  background: var(--white, #fff);
+  border: 1px solid var(--line, #d8d6cc);
+  border-radius: 10px;
+  padding: 1rem;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.15);
+}
+
+.update-banner p {
+  margin: 0 0 0.75rem;
+}
+
+.update-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

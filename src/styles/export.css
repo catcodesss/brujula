@@ -1,0 +1,208 @@
+/* Exportación e impresión (Fase 8). Papel A4 con márgenes de 18 mm. */
+
+.export-panel,
+.backup-import {
+  margin-top: var(--space-8);
+  max-width: 100%;
+}
+
+.export-group {
+  border: 1px solid var(--borde);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin: var(--space-4) 0;
+  max-width: 100%;
+}
+
+.export-group legend {
+  font-weight: 600;
+  padding: 0 var(--space-2);
+}
+
+.export-check {
+  margin: var(--space-2) 0;
+}
+
+.export-check__label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  min-height: var(--target-min);
+}
+
+.export-check__label input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  flex: none;
+}
+
+.doc-preview {
+  border: 1px solid var(--borde);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  background: var(--blanco);
+  max-height: 60vh;
+  overflow: auto;
+  max-width: 100%;
+}
+
+.backup-import__input {
+  display: block;
+  margin-top: var(--space-2);
+  max-width: 100%;
+}
+
+/* Documento exportable: misma marcación en vista previa y en impresión. */
+.print-doc {
+  font-family: var(--font-body);
+  color: var(--texto);
+  line-height: var(--leading);
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+
+.print-doc__header {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  border-bottom: 1px solid var(--borde);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.print-doc__logo {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.print-doc__title {
+  font-family: var(--font-editorial);
+  font-size: var(--text-2xl);
+  margin: 0;
+  color: var(--petroleo);
+}
+
+.print-doc__alias,
+.print-doc__meta,
+.print-doc__disclaimer {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--texto-secundario);
+}
+
+.print-doc__section {
+  margin-top: var(--space-6);
+}
+
+.print-doc__h2 {
+  font-family: var(--font-editorial);
+  font-size: var(--text-xl);
+  margin: 0 0 var(--space-2);
+  color: var(--petroleo);
+}
+
+.print-doc__h3 {
+  font-size: var(--text-lg);
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.print-doc__text {
+  margin: var(--space-1) 0;
+}
+
+.print-doc__fields {
+  margin: 0;
+}
+
+.print-doc__field {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) 1fr;
+  gap: var(--space-2);
+  margin: var(--space-1) 0;
+  break-inside: avoid;
+}
+
+.print-doc__field dt {
+  font-weight: 600;
+}
+
+.print-doc__field dd {
+  margin: 0;
+}
+
+.print-doc__field ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.print-doc__source {
+  font-style: italic;
+  color: var(--texto-secundario);
+}
+
+.print-doc__note {
+  margin: var(--space-2) 0;
+  break-inside: avoid;
+}
+
+/* En pantalla, la copia de impresión no se muestra. */
+.print-root {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 18mm;
+}
+
+@media print {
+  body > #root {
+    display: none !important;
+  }
+
+  .print-root {
+    display: block !important;
+    color: #000;
+    background: #fff;
+  }
+
+  .print-doc {
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  .print-doc__h2,
+  .print-doc__h3 {
+    break-after: avoid;
+  }
+
+  .print-doc__header {
+    break-after: avoid;
+  }
+}
+
+/* Transferencia a Trayectoria (Fase 10) */
+.export-fieldset {
+  border: 1px solid var(--line, #d8d6cc);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.export-fieldset legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+.export-preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 22rem;
+  overflow: auto;
+  background: var(--paper, #f4f3ee);
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
