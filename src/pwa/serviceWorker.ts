@@ -16,7 +16,7 @@ export function registerServiceWorker(): void {
 
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/sw.js', { scope: '/' })
+      .register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
       .then((registration) => {
         if (registration.waiting && navigator.serviceWorker.controller) announce(registration)
         registration.addEventListener('updatefound', () => {

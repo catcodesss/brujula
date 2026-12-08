@@ -10,7 +10,7 @@ export function PrintDocument({ doc, titleLevel = 1 }: { doc: ExportDocument; ti
   return (
     <article className="print-doc" aria-label="Documento de exportación">
       <header className="print-doc__header">
-        <img className="print-doc__logo" src="/assets/brujula/logo.svg" alt="" width="28" height="28" />
+        <img className="print-doc__logo" src={`${import.meta.env.BASE_URL}assets/brujula/logo.svg`} alt="" width="28" height="28" />
         <div>
           <Title className="print-doc__title">{doc.title}</Title>
           {doc.alias && <p className="print-doc__alias">{doc.alias}</p>}

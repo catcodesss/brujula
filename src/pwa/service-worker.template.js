@@ -10,7 +10,7 @@
 const VERSION = '__VERSION__'
 const CACHE = 'brujula-' + VERSION
 const PRECACHE = __PRECACHE__
-const SHELL = '/index.html'
+const SHELL = '__SHELL__'
 const PRECACHE_SET = new Set(PRECACHE)
 
 // Se guarda una copia limpia de cada archivo: el cuerpo ya decodificado y solo con

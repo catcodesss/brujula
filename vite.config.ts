@@ -9,6 +9,8 @@ import { defineConfig } from 'vitest/config'
 // Sin CDN, sin fuentes remotas, sin peticiones externas.
 
 const SW_TEMPLATE = resolve(import.meta.dirname, 'src/pwa/service-worker.template.js')
+// Subruta de GitHub Pages (https://catcodesss.github.io/brujula/). Debe coincidir con el nombre del repositorio.
+const BASE = '/brujula/'
 
 function listFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -32,8 +34,9 @@ function serviceWorkerPlugin(): Plugin {
     },
     closeBundle() {
       const files = listFiles(outDir)
-        .map((full) => ({ full, url: '/' + relative(outDir, full).split(sep).join('/') }))
-        .filter(({ url }) => url !== '/sw.js' && !url.startsWith('/_') && !/\/\.|-source\.svg$/.test(url))
+        .map((full) => ({ full, rel: relative(outDir, full).split(sep).join('/') }))
+        .filter(({ rel }) => rel !== 'sw.js' && !rel.startsWith('_') && !/(^|\/)\.|-source\.svg$/.test(rel))
+        .map((file) => ({ ...file, url: BASE + file.rel }))
         .sort((a, b) => a.url.localeCompare(b.url))
 
       const hash = createHash('sha256')
@@ -46,6 +49,7 @@ function serviceWorkerPlugin(): Plugin {
       const precache = files.map((file) => file.url)
       const source = readFileSync(SW_TEMPLATE, 'utf8')
         .replace('__VERSION__', version)
+        .replace('__SHELL__', BASE + 'index.html')
         .replace('__PRECACHE__', JSON.stringify(precache))
       writeFileSync(join(outDir, 'sw.js'), source)
     },
@@ -54,7 +58,7 @@ function serviceWorkerPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), serviceWorkerPlugin()],
-  base: '/',
+  base: BASE,
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
