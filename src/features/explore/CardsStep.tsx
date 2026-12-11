@@ -16,6 +16,13 @@ const STATUS_LABEL: Record<SelectionStatus, string> = {
   discarded: 'Dejar de lado',
 }
 
+// Íconos decorativos (aria-hidden): el nombre accesible sigue siendo el texto.
+const STATUS_ICON: Record<SelectionStatus, string> = {
+  kept: '💚',
+  unsure: '🤔',
+  discarded: '🍃',
+}
+
 interface Inverse {
   /** Comando que deshace el último cambio. */
   command: SessionCommand
@@ -238,7 +245,8 @@ export function CardsStep() {
           const selection = selectionOf(card.id)
           const current = selection?.status
           return (
-            <li key={card.id} className="cards-list__item">
+            <li key={card.id} className="cards-list__item cards-list__item--card">
+              <div className="cards-list__left" data-initial={card.label.charAt(0).toUpperCase()}>
               <div className="cards-list__head">
                 <h2 className="cards-list__title">
                   {card.label}
@@ -246,19 +254,6 @@ export function CardsStep() {
                   {card.archived && <span className="areas__badge"> archivada</span>}
                 </h2>
                 <p className="cards-list__desc">{card.description}</p>
-              </div>
-              <div className="cards-list__statuses" role="group" aria-label={`Estado de ${card.label}`}>
-                {(Object.keys(STATUS_LABEL) as SelectionStatus[]).map((status) => (
-                  <button
-                    key={status}
-                    type="button"
-                    className={`chip${current === status ? ' chip--active' : ''}`}
-                    aria-pressed={current === status}
-                    onClick={() => setStatus(card, status)}
-                  >
-                    {STATUS_LABEL[status]}
-                  </button>
-                ))}
               </div>
               <div className="cards-list__actions">
                 {!card.custom && (
@@ -279,6 +274,24 @@ export function CardsStep() {
                     {card.archived ? `Restaurar «${card.label}»` : `Archivar «${card.label}»`}
                   </Button>
                 )}
+              </div>
+              </div>
+              <div className="cards-list__right">
+              <div className="cards-list__statuses" role="group" aria-label={`Estado de ${card.label}`}>
+                {(Object.keys(STATUS_LABEL) as SelectionStatus[]).map((status) => (
+                  <button
+                    key={status}
+                    type="button"
+                    className={`status-btn status-btn--${status}`}
+                    aria-pressed={current === status}
+                    onClick={() => setStatus(card, status)}
+                  >
+                    <span className="status-btn__icon" aria-hidden="true">
+                      {STATUS_ICON[status]}
+                    </span>
+                    {STATUS_LABEL[status]}
+                  </button>
+                ))}
               </div>
               {card.custom && editing?.cardId === card.id && (
                 <div className="cards-list__edit">
@@ -366,6 +379,7 @@ export function CardsStep() {
                   )}
                 </div>
               )}
+              </div>
             </li>
           )
         })}
