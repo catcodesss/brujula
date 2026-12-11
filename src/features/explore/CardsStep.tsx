@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { LIBRARY_CARDS } from '../../content/cards'
 import { useSession } from '../../app/useSession'
 import { Alert } from '../../components/Alert'
@@ -35,6 +35,14 @@ export function CardsStep() {
   const [error, setError] = useState<string | null>(null)
   const [undoStack, setUndoStack] = useState<Inverse[]>([])
   const [groupsOpen, setGroupsOpen] = useState(false)
+  useEffect(() => {
+    if (!groupsOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setGroupsOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [groupsOpen])
   const [groupPick, setGroupPick] = useState<string[]>([])
   const [groupLabel, setGroupLabel] = useState('')
   const [renames, setRenames] = useState<Record<string, string>>({})
