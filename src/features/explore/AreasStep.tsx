@@ -11,6 +11,10 @@ import { LIMITS } from '../../domain/limits'
 import type { Area } from '../../domain/types'
 import { normalizeText } from './text'
 
+// Íconos decorativos (aria-hidden), en el mismo orden que INITIAL_AREAS.
+const AREA_ICONS = ['💞', '🧑‍🤝‍🧑', '📖', '🛠️', '🌿', '🎨', '🗳️', '🏡']
+const CUSTOM_ICON = '✨'
+
 // Paso 1: áreas vitales. Ninguna es obligatoria; se pueden añadir áreas propias.
 export function AreasStep() {
   const { session, dispatch } = useSession()
@@ -82,21 +86,33 @@ export function AreasStep() {
         Ninguna área es más importante que otra.
       </p>
 
+      <p className="areas-count" aria-live="polite">
+        {session.areas.length === 1 ? '1 área elegida' : `${session.areas.length} áreas elegidas`}
+      </p>
+
       <fieldset className="areas">
         <legend className="visually-hidden">Áreas vitales propuestas</legend>
-        <ul className="areas__list">
-          {INITIAL_AREAS.map((area) => {
+        <ul className="areas-grid">
+          {INITIAL_AREAS.map((area, index) => {
             const checked = session.areas.some((a) => a.id === area.id)
             const inputId = `area-${area.id}`
             return (
-              <li key={area.id} className="areas__item">
+              <li key={area.id} className="area-tile">
                 <input
                   id={inputId}
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleInitial(area)}
                 />
-                <label htmlFor={inputId}>{area.label}</label>
+                <label htmlFor={inputId} className="area-tile__face">
+                  <span className="area-tile__icon" aria-hidden="true">
+                    {AREA_ICONS[index] ?? CUSTOM_ICON}
+                  </span>
+                  <span className="area-tile__name">{area.label}</span>
+                  <span className="area-tile__tick" aria-hidden="true">
+                    {checked ? '✓ Elegida' : 'Elegir'}
+                  </span>
+                </label>
               </li>
             )
           })}
@@ -105,15 +121,23 @@ export function AreasStep() {
             .map((area) => {
               const inputId = `area-${area.id}`
               return (
-                <li key={area.id} className="areas__item">
+                <li key={area.id} className="area-tile">
                   <input
                     id={inputId}
                     type="checkbox"
                     checked
                     onChange={() => removeArea(area)}
                   />
-                  <label htmlFor={inputId}>
-                    {area.label} <span className="areas__badge">propia</span>
+                  <label htmlFor={inputId} className="area-tile__face">
+                    <span className="area-tile__icon" aria-hidden="true">
+                      {CUSTOM_ICON}
+                    </span>
+                    <span className="area-tile__name">
+                      {area.label} <span className="areas__badge">propia</span>
+                    </span>
+                    <span className="area-tile__tick" aria-hidden="true">
+                      ✓ Elegida
+                    </span>
                   </label>
                 </li>
               )
