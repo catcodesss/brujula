@@ -90,6 +90,7 @@ describe('Explorar: flujo de los pasos 1 a 4', () => {
     await user.click(screen.getByRole('button', { name: 'Siguiente' }))
     await user.click(within(cardItem('Crear')).getByRole('button', { name: 'Me interesa' }))
     await user.click(within(cardItem('Colaborar')).getByRole('button', { name: 'Me interesa' }))
+    await user.click(screen.getByRole('button', { name: /Agrupar tarjetas/ }))
     await user.click(screen.getByRole('checkbox', { name: 'Crear' }))
     await user.type(screen.getByLabelText('Nombre del grupo'), 'Hacer cosas')
     await user.click(screen.getByRole('button', { name: 'Crear grupo con las seleccionadas' }))

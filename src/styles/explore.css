@@ -470,6 +470,38 @@
   margin-top: var(--space-4);
 }
 
+.cards-section__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--texto-secundario);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cards-section__chevron {
+  transition: transform 0.2s ease;
+}
+
+.cards-section__toggle[aria-expanded='true'] .cards-section__chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cards-section__chevron {
+    transition: none;
+  }
+}
+
 .group-row__actions input {
   min-height: var(--target-min);
   padding: var(--space-2) var(--space-3);

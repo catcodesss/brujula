@@ -103,6 +103,54 @@ export function DirectionsStep({ onEditingChange }: DirectionsStepProps) {
     .map((s) => LIBRARY_CARDS.find((c) => c.id === s.cardId)?.label ?? session.customCards.find((c) => c.id === s.cardId)?.label)
     .filter(Boolean)
 
+  // Propuestas: tarjetas "Me interesa" relacionadas con un área. No son direcciones hasta que las mantengas.
+  const [dismissed, setDismissed] = useState<string[]>([])
+  const cardLabel = (cardId: string) =>
+    LIBRARY_CARDS.find((c) => c.id === cardId)?.label ??
+    session.customCards.find((c) => c.id === cardId)?.label ??
+    ''
+  const proposals = session.selections
+    .filter((s) => s.status === 'kept')
+    .flatMap((s) =>
+      s.areaIds
+        .filter((areaId) => areas.some((a) => a.id === areaId))
+        .map((areaId) => ({ key: `${s.cardId}:${areaId}`, areaId, label: cardLabel(s.cardId) })),
+    )
+    .filter(
+      (p) =>
+        p.label !== '' &&
+        !dismissed.includes(p.key) &&
+        !directions.some((d) => d.areaId === p.areaId && d.label.trim().toLowerCase() === p.label.toLowerCase()),
+    )
+  const keptWithoutArea = session.selections.filter(
+    (s) => s.status === 'kept' && s.areaIds.every((id) => !areas.some((a) => a.id === id)),
+  ).length
+
+  function keepProposal(areaId: string, label: string) {
+    setError(null)
+    const now = nowIso()
+    const result = dispatch({
+      type: 'direction/add',
+      direction: {
+        id: newId(),
+        areaId,
+        label,
+        personalDefinition: '',
+        origin: [],
+        originNotes: '',
+        examples: [],
+        situation: '',
+        currentBehavior: '',
+        privateBarriers: '',
+        environmentalBarriers: '',
+        resources: '',
+        createdAt: now,
+        updatedAt: now,
+      },
+    })
+    if (result) setError(result.message)
+  }
+
   function start(direction: Direction | null) {
     setError(null)
     setQuestion(0)
@@ -327,6 +375,47 @@ export function DirectionsStep({ onEditingChange }: DirectionsStepProps) {
         <p className="step__text">Tarjetas que te interesan: {keptNames.join(', ')}.</p>
       )}
       {error && <Alert tone="error">{error}</Alert>}
+
+      {(proposals.length > 0 || keptWithoutArea > 0) && (
+        <section aria-labelledby="proposals-title">
+          <h2 id="proposals-title" className="direction-list__title">
+            Propuestas desde tus tarjetas
+          </h2>
+          <p className="cards-list__hint">
+            Son sugerencias, no direcciones todavía. Tú decides si mantener cada una; después podrás editarla.
+          </p>
+          {areas.map((area) => {
+            const items = proposals.filter((p) => p.areaId === area.id)
+            if (items.length === 0) return null
+            return (
+              <div key={area.id}>
+                <p className="field__label">{area.label}</p>
+                <ul className="direction-list">
+                  {items.map((p) => (
+                    <li key={p.key} className="direction-list__item">
+                      <h3 className="direction-list__title">{p.label}</h3>
+                      <div className="group-row__actions">
+                        <Button onClick={() => keepProposal(p.areaId, p.label)}>
+                          Mantener «{p.label}» en {area.label}
+                        </Button>
+                        <Button variant="secondary" onClick={() => setDismissed((d) => [...d, p.key])}>
+                          Ahora no
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
+          {keptWithoutArea > 0 && (
+            <p className="cards-list__hint">
+              {keptWithoutArea} tarjeta(s) que te interesan no están relacionadas con ningún área. Para verlas aquí,
+              vuelve al paso 2 y marca a qué áreas se relacionan.
+            </p>
+          )}
+        </section>
+      )}
 
       {directions.length === 0 ? (
         <EmptyState title="Aún no hay direcciones">

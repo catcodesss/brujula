@@ -12,6 +12,7 @@ import { ContextStep } from './ContextStep'
 import { DirectionsStep } from './DirectionsStep'
 import { ActionsStep } from './ActionsStep'
 import { MapStep } from './MapStep'
+import { FinishSession } from './FinishSession'
 import { SaveBar } from './SaveBar'
 import { SummaryStep } from './SummaryStep'
 
@@ -32,6 +33,7 @@ const STEP_TITLES: Record<number, string> = {
 export function ExplorePage() {
   usePageTitle('Explorar')
   const { session, setStep, hasUnsavedChanges } = useSession()
+  const locked = session.status === 'completed'
   const navigate = useNavigate()
   const [exitOpen, setExitOpen] = useState(false)
   const [editingDirection, setEditingDirection] = useState(false)
@@ -104,13 +106,19 @@ export function ExplorePage() {
           </>
         }
       >
-        {step === 1 && <AreasStep />}
-        {step === 2 && <CardsStep />}
-        {step === 3 && <DirectionsStep onEditingChange={setEditingDirection} />}
-        {step === 4 && <ContextStep />}
-        {step === 5 && <MapStep />}
-        {step === 6 && <ActionsStep />}
-        {step === LAST_REACHABLE_STEP && <SummaryStep />}
+        <fieldset className="lock-fieldset" disabled={locked}>
+          {step === 1 && <AreasStep />}
+          {step === 2 && <CardsStep />}
+          {step === 3 && <DirectionsStep onEditingChange={setEditingDirection} />}
+          {step === 4 && <ContextStep />}
+          {step === 5 && <MapStep />}
+          {step === 6 && <ActionsStep />}
+          {step === LAST_REACHABLE_STEP && <SummaryStep />}
+        </fieldset>
+        {step === LAST_REACHABLE_STEP && <FinishSession />}
+        {locked && step !== LAST_REACHABLE_STEP && (
+          <p role="status">Sesión finalizada: solo lectura. Para reabrirla, ve al paso 7.</p>
+        )}
       </StepLayout>
 
 

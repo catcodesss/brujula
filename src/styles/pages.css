@@ -89,3 +89,16 @@
   max-width: 70ch;
   line-height: 1.6;
 }
+
+/* Sesión finalizada: solo lectura. */
+.lock-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.finish-box {
+  display: grid;
+  gap: var(--space-3, 0.75rem);
+  margin-block: var(--space-4, 1rem);
+}

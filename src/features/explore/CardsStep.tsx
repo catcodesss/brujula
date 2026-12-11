@@ -34,6 +34,7 @@ export function CardsStep() {
   const [filter, setFilter] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [undoStack, setUndoStack] = useState<Inverse[]>([])
+  const [groupsOpen, setGroupsOpen] = useState(false)
   const [groupPick, setGroupPick] = useState<string[]>([])
   const [groupLabel, setGroupLabel] = useState('')
   const [renames, setRenames] = useState<Record<string, string>>({})
@@ -408,8 +409,20 @@ export function CardsStep() {
 
       <section className="cards-section" aria-labelledby="groups-title">
         <h2 id="groups-title" className="step__subtitle">
-          Agrupar tarjetas
+          <button
+            type="button"
+            className="cards-section__toggle"
+            aria-expanded={groupsOpen}
+            aria-controls="groups-panel"
+            onClick={() => setGroupsOpen((open) => !open)}
+          >
+            <span>Agrupar tarjetas</span>
+            <span className="cards-section__chevron" aria-hidden="true">
+              ▼
+            </span>
+          </button>
         </h2>
+        <div id="groups-panel" hidden={!groupsOpen}>
         <p className="cards-list__hint">
           Los grupos son opcionales. Desagrupar no borra tarjetas.
         </p>
@@ -487,6 +500,7 @@ export function CardsStep() {
             </div>
           </div>
         ))}
+        </div>
       </section>
 
       <section className="cards-section" aria-labelledby="custom-card-title">

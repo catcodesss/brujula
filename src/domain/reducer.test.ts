@@ -250,3 +250,16 @@ describe('invariantes generales', () => {
     if (!result.ok) expect(result.error.issues?.some((i) => i.includes('duplicado'))).toBe(true)
   })
 })
+
+describe('sesión finalizada', () => {
+  it('bloquea ediciones, permite reabrir y no borra datos', () => {
+    const done = mustApply(populated(), { type: 'session/setStatus', status: 'completed' })
+    const blocked = apply(done, { type: 'area/add', area: { id: fakeId(99), label: 'Otra', custom: true } })
+    expect(blocked.ok).toBe(false)
+    if (!blocked.ok) expect(blocked.error.code).toBe('locked')
+    expect(apply(done, { type: 'navigate', step: 2 }).ok).toBe(true)
+    const reopened = mustApply(done, { type: 'session/setStatus', status: 'draft' })
+    expect(reopened.areas.length).toBe(done.areas.length)
+    expect(apply(reopened, { type: 'area/add', area: { id: fakeId(99), label: 'Otra', custom: true } }).ok).toBe(true)
+  })
+})

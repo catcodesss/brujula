@@ -17,7 +17,7 @@ import type {
   SessionStatus,
 } from './types'
 
-export type DomainErrorCode = 'invalid' | 'not_found' | 'has_dependents' | 'required'
+export type DomainErrorCode = 'invalid' | 'not_found' | 'has_dependents' | 'required' | 'locked'
 
 export interface DomainError {
   code: DomainErrorCode
@@ -409,12 +409,30 @@ function withSummary(
   return next
 }
 
+/** Una sesión finalizada solo admite reabrirla, navegar y las notas profesionales. */
+function isAllowedWhenCompleted(command: SessionCommand): boolean {
+  return (
+    command.type === 'session/setStatus' ||
+    command.type === 'navigate' ||
+    command.type.startsWith('note/')
+  )
+}
+
 export function reduceSession(
   session: Session,
   command: SessionCommand,
   now: string,
   options: ValidateOptions = {},
 ): ReduceResult {
+  if (session.status === 'completed' && !isAllowedWhenCompleted(command)) {
+    return {
+      ok: false,
+      error: {
+        code: 'locked',
+        message: 'La sesión está finalizada y no se puede editar. Reábrela para hacer cambios.',
+      },
+    }
+  }
   const outcome = apply(session, command, now)
   if (isError(outcome)) return { ok: false, error: outcome }
 
