@@ -49,6 +49,19 @@
   align-items: center;
 }
 
+/* Móvil: acción principal arriba a ancho completo; el resto en dos columnas */
+@media (max-width: 640px) {
+  .step__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .step__actions > .btn--primary {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}
+
 .explore {
   padding-top: var(--space-6);
 }
@@ -490,6 +503,21 @@
   transform: translateY(-50%);
 }
 
+/* En pantallas estrechas, botón horizontal abajo a la derecha: no tapa el texto */
+@media (max-width: 640px) {
+  .groups-tab {
+    top: auto;
+    bottom: var(--space-4);
+    right: var(--space-4);
+    border: 1px solid var(--texto-secundario);
+    border-radius: var(--radius-md);
+    writing-mode: horizontal-tb;
+    transform: none;
+    padding: var(--space-2) var(--space-4);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  }
+}
+
 .groups-tab[aria-expanded='true'] {
   display: none;
 }
@@ -637,7 +665,15 @@
 
 .consent__legend {
   font-weight: 600;
-  padding: 0 var(--space-2);
+  padding: 0;
+  /* float evita que un título largo se parta sobre el borde del recuadro */
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-4);
+}
+
+.consent__legend + * {
+  clear: both;
 }
 
 .consent__option {
