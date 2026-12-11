@@ -388,13 +388,15 @@ export function DirectionsStep({ onEditingChange }: DirectionsStepProps) {
             const items = proposals.filter((p) => p.areaId === area.id)
             if (items.length === 0) return null
             return (
-              <div key={area.id}>
-                <p className="field__label">{area.label}</p>
-                <ul className="direction-list">
+              <div key={area.id} className="proposals__area">
+                <h3 className="proposals__area-title">{area.label}</h3>
+                <ul className="direction-list proposals__list">
                   {items.map((p) => (
-                    <li key={p.key} className="direction-list__item">
-                      <h3 className="direction-list__title">{p.label}</h3>
-                      <div className="group-row__actions">
+                    <li key={p.key} className="direction-list__item proposal">
+                      <div className="proposal__head" data-initial={p.label.charAt(0).toUpperCase()}>
+                        <h4 className="proposal__title">{p.label}</h4>
+                      </div>
+                      <div className="proposal__actions">
                         <Button onClick={() => keepProposal(p.areaId, p.label)}>
                           Mantener «{p.label}» en {area.label}
                         </Button>
