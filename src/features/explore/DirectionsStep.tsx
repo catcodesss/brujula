@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { ORIGIN_LABELS } from './labels'
 import { useSession } from '../../app/useSession'
 import { LIBRARY_CARDS } from '../../content/cards'
@@ -36,37 +36,6 @@ function fieldsOf(d: Direction): DirectionFields {
   }
 }
 
-function Question({
-  index,
-  total,
-  children,
-  onBack,
-  onNext,
-  nextLabel = 'Siguiente',
-}: {
-  index: number
-  total: number
-  children: ReactNode
-  onBack: () => void
-  onNext: () => void
-  nextLabel?: string
-}) {
-  return (
-    <section className="question" aria-label={`Pregunta ${index + 1} de ${total}`}>
-      <p className="question__count">
-        Pregunta {index + 1} de {total}
-      </p>
-      {children}
-      <div className="question__actions">
-        <Button variant="secondary" onClick={onBack}>
-          {index === 0 ? 'Volver a la lista' : 'Atrás'}
-        </Button>
-        <Button onClick={onNext}>{nextLabel}</Button>
-      </div>
-    </section>
-  )
-}
-
 function useDirections() {
   const { session, dispatch } = useSession()
   return { directions: session.directions, areas: session.areas, dispatch, session }
@@ -81,7 +50,6 @@ interface DirectionsStepProps {
 export function DirectionsStep({ onEditingChange }: DirectionsStepProps) {
   const { directions, areas, dispatch, session } = useDirections()
   const [editingId, setEditingId] = useState<string | null | 'new'>(null)
-  const [question, setQuestion] = useState(0)
   const [fields, setFields] = useState<DirectionFields>({
     areaId: '',
     label: '',
@@ -122,9 +90,17 @@ export function DirectionsStep({ onEditingChange }: DirectionsStepProps) {
         !dismissed.includes(p.key) &&
         !directions.some((d) => d.areaId === p.areaId && d.label.trim().toLowerCase() === p.label.toLowerCase()),
     )
-  const keptWithoutArea = session.selections.filter(
-    (s) => s.status === 'kept' && s.areaIds.every((id) => !areas.some((a) => a.id === id)),
-  ).length
+  const keptWithoutAreaList = session.selections
+    .filter((s) => s.status === 'kept' && s.areaIds.every((id) => !areas.some((a) => a.id === id)))
+    .map((s) => ({ cardId: s.cardId, label: cardLabel(s.cardId) }))
+    .filter(
+      (c) =>
+        c.label !== '' &&
+        !dismissed.includes(`${c.cardId}:none`) &&
+        !directions.some((d) => d.label.trim().toLowerCase() === c.label.toLowerCase()),
+    )
+  const keptWithoutArea = keptWithoutAreaList.length
+  const [pickedArea, setPickedArea] = useState<Record<string, string>>({})
 
   function keepProposal(areaId: string, label: string) {
     setError(null)
@@ -153,7 +129,6 @@ export function DirectionsStep({ onEditingChange }: DirectionsStepProps) {
 
   function start(direction: Direction | null) {
     setError(null)
-    setQuestion(0)
     if (direction) {
       setEditingId(direction.id)
       setFields(fieldsOf(direction))
@@ -203,13 +178,14 @@ export function DirectionsStep({ onEditingChange }: DirectionsStepProps) {
     })
   }
 
-  function next() {
+  /** Guarda el formulario único. Pide solo el área y el nombre; lo demás es opcional. */
+  function save() {
     setError(null)
-    if (question === 0 && fields.areaId === '') {
+    if (fields.areaId === '') {
       setError('Elige el área a la que pertenece esta dirección.')
       return
     }
-    if (question === 1 && fields.label.trim() === '') {
+    if (fields.label.trim() === '') {
       setError('Escribe un nombre para esta dirección.')
       return
     }
@@ -218,24 +194,17 @@ export function DirectionsStep({ onEditingChange }: DirectionsStepProps) {
       setError(result.message)
       return
     }
-    if (question < 4) setQuestion(question + 1)
-    else finish()
-  }
-
-  function back() {
-    setError(null)
-    const result = commit()
-    if (result) {
-      setError(result.message)
-      return
-    }
-    if (question === 0) setEditingId(null)
-    else setQuestion(question - 1)
-  }
-
-  function finish() {
     setEditingId(null)
-    setQuestion(0)
+  }
+
+  function cancel() {
+    setError(null)
+    setEditingId(null)
+  }
+
+  function keepAll() {
+    setError(null)
+    for (const p of proposals) keepProposal(p.areaId, p.label)
   }
 
   function confirmDelete() {
@@ -262,105 +231,92 @@ export function DirectionsStep({ onEditingChange }: DirectionsStepProps) {
     return (
       <div className="direction-editor">
         {error && <Alert tone="error">{error}</Alert>}
-        {question === 0 && (
-          <Question index={0} total={5} onBack={back} onNext={next}>
-            <Field id="dir-area" label="¿A qué área pertenece esta dirección?">
-              {({ id, describedBy }) => (
-                <select
-                  id={id}
-                  value={fields.areaId}
-                  aria-describedby={describedBy}
-                  onChange={(e) => setFields((f) => ({ ...f, areaId: e.target.value }))}
-                >
-                  <option value="">Elige un área</option>
-                  {areas.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.label}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </Field>
-          </Question>
-        )}
-        {question === 1 && (
-          <Question index={1} total={5} onBack={back} onNext={next}>
-            <Field
-              id="dir-label"
-              label="¿Cómo llamarías a esta manera de actuar?"
-              hint="Una meta puede alcanzarse; una dirección puede expresarse en distintas ocasiones. Ambas pueden coexistir. Ejemplo: conseguir un empleo es una meta; aprender durante la búsqueda puede ser una dirección."
+        <Field id="dir-area" label="¿A qué área pertenece esta dirección?">
+          {({ id, describedBy }) => (
+            <select
+              id={id}
+              value={fields.areaId}
+              aria-describedby={describedBy}
+              onChange={(e) => setFields((f) => ({ ...f, areaId: e.target.value }))}
             >
-              {({ id, describedBy, invalid }) => (
-                <input
-                  id={id}
-                  type="text"
-                  maxLength={LIMITS.label + 20}
-                  value={fields.label}
-                  aria-describedby={describedBy}
-                  aria-invalid={invalid || undefined}
-                  onChange={(e) => setFields((f) => ({ ...f, label: e.target.value }))}
-                />
-              )}
-            </Field>
-          </Question>
-        )}
-        {question === 2 && (
-          <Question index={2} total={5} onBack={back} onNext={next}>
-            <Field id="dir-def" label="¿Qué significa para ti en tu vida?" hint="Opcional. Con tus palabras.">
-              {({ id, describedBy }) => (
-                <textarea
-                  id={id}
-                  rows={4}
-                  maxLength={LIMITS.text}
-                  value={fields.personalDefinition}
-                  aria-describedby={describedBy}
-                  onChange={(e) => setFields((f) => ({ ...f, personalDefinition: e.target.value }))}
-                />
-              )}
-            </Field>
-          </Question>
-        )}
-        {question === 3 && (
-          <Question index={3} total={5} onBack={back} onNext={next}>
-            <fieldset className="areas">
-              <legend className="field__label">¿De dónde viene esta elección?</legend>
-              <p className="field__hint">Puedes marcar varias opciones, ninguna o ninguna que encaje.</p>
-              {DIRECTION_ORIGINS.map((origin) => {
-                const inputId = `origin-${origin}`
-                return (
-                  <div key={origin} className="areas__item">
-                    <input
-                      id={inputId}
-                      type="checkbox"
-                      checked={fields.origin.includes(origin)}
-                      onChange={() => toggleOrigin(origin)}
-                    />
-                    <label htmlFor={inputId}>{ORIGIN_LABELS[origin]}</label>
-                  </div>
-                )
-              })}
-            </fieldset>
-          </Question>
-        )}
-        {question === 4 && (
-          <Question index={4} total={5} onBack={back} onNext={next} nextLabel="Terminar dirección">
-            <Field id="dir-origin-notes" label="Si quieres, cuéntalo con tus palabras (opcional)">
-              {({ id, describedBy }) => (
-                <textarea
-                  id={id}
-                  rows={3}
-                  maxLength={LIMITS.text}
-                  value={fields.originNotes}
-                  aria-describedby={describedBy}
-                  onChange={(e) => setFields((f) => ({ ...f, originNotes: e.target.value }))}
-                />
-              )}
-            </Field>
-          </Question>
-        )}
-        <p className="step__text">
-          Puedes volver atrás en cualquier momento: lo escrito se conserva. Los campos son opcionales.
-        </p>
+              <option value="">Elige un área</option>
+              {areas.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.label}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <Field
+          id="dir-label"
+          label="¿Cómo llamarías a esta manera de actuar?"
+          hint="Una meta puede alcanzarse; una dirección puede expresarse en distintas ocasiones. Ambas pueden coexistir. Ejemplo: conseguir un empleo es una meta; aprender durante la búsqueda puede ser una dirección."
+        >
+          {({ id, describedBy, invalid }) => (
+            <input
+              id={id}
+              type="text"
+              maxLength={LIMITS.label + 20}
+              value={fields.label}
+              aria-describedby={describedBy}
+              aria-invalid={invalid || undefined}
+              onChange={(e) => setFields((f) => ({ ...f, label: e.target.value }))}
+            />
+          )}
+        </Field>
+        <Field id="dir-def" label="¿Qué significa para ti en tu vida?" hint="Opcional. Con tus palabras.">
+          {({ id, describedBy }) => (
+            <textarea
+              id={id}
+              rows={3}
+              maxLength={LIMITS.text}
+              value={fields.personalDefinition}
+              aria-describedby={describedBy}
+              onChange={(e) => setFields((f) => ({ ...f, personalDefinition: e.target.value }))}
+            />
+          )}
+        </Field>
+        <details className="example">
+          <summary>Más detalle (opcional): de dónde viene esta elección</summary>
+          <fieldset className="areas">
+            <legend className="field__label">¿De dónde viene esta elección?</legend>
+            <p className="field__hint">Puedes marcar varias opciones, ninguna o ninguna que encaje.</p>
+            {DIRECTION_ORIGINS.map((origin) => {
+              const inputId = `origin-${origin}`
+              return (
+                <div key={origin} className="areas__item">
+                  <input
+                    id={inputId}
+                    type="checkbox"
+                    checked={fields.origin.includes(origin)}
+                    onChange={() => toggleOrigin(origin)}
+                  />
+                  <label htmlFor={inputId}>{ORIGIN_LABELS[origin]}</label>
+                </div>
+              )
+            })}
+          </fieldset>
+          <Field id="dir-origin-notes" label="Si quieres, cuéntalo con tus palabras (opcional)">
+            {({ id, describedBy }) => (
+              <textarea
+                id={id}
+                rows={3}
+                maxLength={LIMITS.text}
+                value={fields.originNotes}
+                aria-describedby={describedBy}
+                onChange={(e) => setFields((f) => ({ ...f, originNotes: e.target.value }))}
+              />
+            )}
+          </Field>
+        </details>
+        <div className="question__actions">
+          <Button variant="secondary" onClick={cancel}>
+            Volver a la lista
+          </Button>
+          <Button onClick={save}>Guardar dirección</Button>
+        </div>
+        <p className="step__text">Solo el área y el nombre son necesarios. Lo demás puede quedar vacío.</p>
       </div>
     )
   }
@@ -384,6 +340,11 @@ export function DirectionsStep({ onEditingChange }: DirectionsStepProps) {
           <p className="cards-list__hint">
             Son sugerencias, no direcciones todavía. Tú decides si mantener cada una; después podrás editarla.
           </p>
+          {proposals.length > 1 && (
+            <div className="step__inline-actions">
+              <Button onClick={keepAll}>Mantener todas ({proposals.length})</Button>
+            </div>
+          )}
           {areas.map((area) => {
             const items = proposals.filter((p) => p.areaId === area.id)
             if (items.length === 0) return null
@@ -409,10 +370,40 @@ export function DirectionsStep({ onEditingChange }: DirectionsStepProps) {
             )
           })}
           {keptWithoutArea > 0 && (
-            <p className="cards-list__hint">
-              {keptWithoutArea} tarjeta(s) que te interesan no están relacionadas con ningún área. Para verlas aquí,
-              vuelve al paso 2 y marca a qué áreas se relacionan.
-            </p>
+            <div>
+              <p className="field__label">Tarjetas sin área</p>
+              <p className="cards-list__hint">Elige un área para convertir la tarjeta en dirección.</p>
+              <ul className="direction-list">
+                {keptWithoutAreaList.map((c) => (
+                  <li key={c.cardId} className="direction-list__item">
+                    <h3 className="direction-list__title">{c.label}</h3>
+                    <div className="group-row__actions">
+                      <select
+                        aria-label={`Área para «${c.label}»`}
+                        value={pickedArea[c.cardId] ?? ''}
+                        onChange={(e) => setPickedArea((m) => ({ ...m, [c.cardId]: e.target.value }))}
+                      >
+                        <option value="">Elige un área</option>
+                        {areas.map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {a.label}
+                          </option>
+                        ))}
+                      </select>
+                      <Button
+                        disabled={!pickedArea[c.cardId]}
+                        onClick={() => keepProposal(pickedArea[c.cardId], c.label)}
+                      >
+                        Mantener «{c.label}»
+                      </Button>
+                      <Button variant="secondary" onClick={() => setDismissed((d) => [...d, `${c.cardId}:none`])}>
+                        Ahora no
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </section>
       )}
@@ -431,7 +422,7 @@ export function DirectionsStep({ onEditingChange }: DirectionsStepProps) {
               </p>
               <div className="group-row__actions">
                 <Button variant="secondary" onClick={() => start(d)}>
-                  Editar «{d.label}»
+                  Profundizar «{d.label}» (opcional)
                 </Button>
                 <Button variant="secondary" onClick={() => setPendingDelete(d)}>
                   Eliminar «{d.label}»

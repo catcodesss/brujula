@@ -28,13 +28,10 @@ async function createDirection(page: Page, label: string, origin: string) {
   await goToStep(page, 'Define una dirección')
   await page.getByRole('button', { name: 'Nueva dirección' }).click()
   await page.getByLabel('¿A qué área pertenece esta dirección?').selectOption({ label: AREA })
-  await page.getByRole('button', { name: 'Siguiente' }).click()
   await page.getByLabel('¿Cómo llamarías a esta manera de actuar?').fill(label)
-  await page.getByRole('button', { name: 'Siguiente' }).click()
-  await page.getByRole('button', { name: 'Siguiente' }).click()
+  await page.getByText('Más detalle (opcional): de dónde viene esta elección').click()
   await page.getByLabel(origin).check()
-  await page.getByRole('button', { name: 'Siguiente' }).click()
-  await page.getByRole('button', { name: 'Terminar dirección' }).click()
+  await page.getByRole('button', { name: 'Guardar dirección' }).click()
 }
 
 async function addAction(page: Page, text: string, barrier: string | null, another: boolean) {
@@ -43,7 +40,10 @@ async function addAction(page: Page, text: string, barrier: string | null, anoth
     await page.getByRole('button', { name: 'Añadir acción' }).click()
   }
   await page.getByLabel('¿Qué acción pequeña podrías realizar?').fill(text)
-  if (barrier) await page.getByLabel('¿Qué podría dificultarla?').fill(barrier)
+  if (barrier) {
+    await page.getByText('Más detalle (opcional)').click()
+    await page.getByLabel('¿Qué podría dificultarla?').fill(barrier)
+  }
   await page.getByRole('button', { name: another ? 'Guardar y añadir otra' : 'Guardar acción' }).click()
 }
 

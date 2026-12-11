@@ -99,16 +99,24 @@ export function SessionProvider({ children, storageFactory }: SessionProviderPro
     }
   }, [getRepository])
 
+  // Referencia al estado más reciente: permite encadenar varios comandos en un mismo evento
+  // (por ejemplo "Mantener todas") sin leer un estado ya obsoleto.
+  const latestSession = useRef(session)
+  useEffect(() => {
+    latestSession.current = session
+  }, [session])
+
   const dispatch = useCallback(
     (command: SessionCommand): DomainError | null => {
-      const result = reduceSession(session, command, nowIso(), {
+      const result = reduceSession(latestSession.current, command, nowIso(), {
         libraryCardIds: LIBRARY_CARD_IDS,
       })
       if (!result.ok) return result.error
+      latestSession.current = result.session
       setSession(result.session)
       return null
     },
-    [session],
+    [],
   )
 
   const setStep = useCallback(

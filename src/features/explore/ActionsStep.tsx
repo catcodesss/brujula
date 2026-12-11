@@ -43,6 +43,7 @@ export function ActionsStep() {
   const [error, setError] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Action | null>(null)
   const [note, setNote] = useState<string | null>(null)
+  const detailsOpen = formOpen && editingId !== null && (fields.context !== '' || fields.when !== '' || fields.barriers !== '' || fields.alternative !== '')
 
   const selected = directions.find((d) => d.id === directionId) ?? directions[0]
 
@@ -229,6 +230,8 @@ export function ActionsStep() {
               />
             )}
           </Field>
+          <details className="example" open={detailsOpen}>
+            <summary>Más detalle (opcional)</summary>
           <Field id="act-context" label="¿En qué situación o lugar?" hint="Opcional.">
             {({ id, describedBy }) => (
               <input
@@ -281,6 +284,7 @@ export function ActionsStep() {
               />
             )}
           </Field>
+          </details>
           <div className="question__actions">
             <Button variant="secondary" onClick={closeForm}>
               Cancelar

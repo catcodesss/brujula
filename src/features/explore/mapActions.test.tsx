@@ -32,12 +32,8 @@ async function reachMap(user: User, areaNames: string[], withDirection: boolean)
       screen.getByLabelText('¿A qué área pertenece esta dirección?'),
       INITIAL_AREAS.find((a) => a.label === areaNames[0])!.id,
     )
-    await user.click(screen.getByRole('button', { name: 'Siguiente' }))
     await user.type(screen.getByLabelText(/¿Cómo llamarías/), 'Dirección ficticia')
-    await user.click(screen.getByRole('button', { name: 'Siguiente' }))
-    await user.click(screen.getByRole('button', { name: 'Siguiente' }))
-    await user.click(screen.getByRole('button', { name: 'Siguiente' }))
-    await user.click(screen.getByRole('button', { name: 'Terminar dirección' }))
+    await user.click(screen.getByRole('button', { name: 'Guardar dirección' }))
   }
   await user.click(screen.getByRole('button', { name: 'Siguiente' })) // paso 3 -> 4
   await user.click(screen.getByRole('button', { name: 'Ir al mapa' })) // paso 4 -> 5

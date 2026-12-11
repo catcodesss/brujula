@@ -92,8 +92,11 @@ export function CardsStep() {
       )
       return
     }
+    // Con una sola área, "Me interesa" ya la relaciona: evita marcarla tarjeta por tarjeta.
+    const autoAreas =
+      status === 'kept' && !current && session.areas.length === 1 ? [session.areas[0].id] : []
     run(
-      { type: 'selection/set', cardId: card.id, areaIds: current?.areaIds ?? [], status },
+      { type: 'selection/set', cardId: card.id, areaIds: current?.areaIds ?? autoAreas, status },
       current
         ? { type: 'selection/set', cardId: card.id, areaIds: current.areaIds, status: current.status }
         : { type: 'selection/remove', cardId: card.id },
