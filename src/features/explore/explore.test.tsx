@@ -77,9 +77,11 @@ describe('Explorar: flujo de los pasos 1 a 4', () => {
     )
 
     await user.click(within(aprender).getByRole('button', { name: 'Dejar de lado' }))
-    expect(screen.getByRole('heading', { name: /Dejadas de lado \(1\)/ })).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Recuperar «Aprender»' }))
+    expect(within(aprender).getByRole('button', { name: 'Dejar de lado' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    // Ya no existe una lista aparte de tarjetas dejadas de lado.
     expect(screen.queryByRole('heading', { name: /Dejadas de lado/ })).not.toBeInTheDocument()
   })
 

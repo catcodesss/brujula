@@ -60,7 +60,6 @@ export function CardsStep() {
     if (needle === '') return true
     return normalizeText(`${c.label} ${c.description}`).includes(needle)
   })
-  const discarded = session.selections.filter((s) => s.status === 'discarded')
 
   function run(command: SessionCommand, inverse: SessionCommand | null) {
     const result = dispatch(command)
@@ -386,43 +385,34 @@ export function CardsStep() {
         })}
       </ul>
 
-      {discarded.length > 0 && (
-        <section className="cards-section" aria-labelledby="discarded-title">
-          <h2 id="discarded-title" className="step__subtitle">
-            Dejadas de lado ({discarded.length})
+      <button
+        type="button"
+        className="groups-tab"
+        aria-expanded={groupsOpen}
+        aria-controls="groups-panel"
+        onClick={() => setGroupsOpen((open) => !open)}
+      >
+        Agrupar tarjetas
+      </button>
+      <aside
+        id="groups-panel"
+        className="groups-drawer"
+        aria-labelledby="groups-title"
+        hidden={!groupsOpen}
+      >
+        <div className="groups-drawer__head">
+          <h2 id="groups-title" className="step__subtitle">
+            Agrupar tarjetas
           </h2>
-          <ul className="cards-list">
-            {discarded.map((s) => (
-              <li key={s.cardId} className="cards-list__item">
-                <span>{labelOf(s.cardId)}</span>{' '}
-                <Button
-                  variant="secondary"
-                  onClick={() => run({ type: 'selection/remove', cardId: s.cardId }, null)}
-                >
-                  Recuperar «{labelOf(s.cardId)}»
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="cards-section" aria-labelledby="groups-title">
-        <h2 id="groups-title" className="step__subtitle">
           <button
             type="button"
-            className="cards-section__toggle"
-            aria-expanded={groupsOpen}
-            aria-controls="groups-panel"
-            onClick={() => setGroupsOpen((open) => !open)}
+            className="groups-drawer__close"
+            aria-label="Cerrar panel de grupos"
+            onClick={() => setGroupsOpen(false)}
           >
-            <span>Agrupar tarjetas</span>
-            <span className="cards-section__chevron" aria-hidden="true">
-              ▼
-            </span>
+            ✕
           </button>
-        </h2>
-        <div id="groups-panel" hidden={!groupsOpen}>
+        </div>
         <p className="cards-list__hint">
           Los grupos son opcionales. Desagrupar no borra tarjetas.
         </p>
@@ -500,8 +490,7 @@ export function CardsStep() {
             </div>
           </div>
         ))}
-        </div>
-      </section>
+      </aside>
 
       <section className="cards-section" aria-labelledby="custom-card-title">
         <h2 id="custom-card-title" className="step__subtitle">
