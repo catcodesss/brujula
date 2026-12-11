@@ -52,12 +52,13 @@ test('caso 6: agrupación de tarjetas', async ({ page }) => {
   await goToStep(page, 'Elige tarjetas que resuenen contigo')
   await page.getByRole('group', { name: 'Estado de Escuchar' }).getByRole('button', { name: 'Me interesa' }).click()
   await page.getByRole('group', { name: 'Estado de Cuidar' }).getByRole('button', { name: 'Me interesa' }).click()
-  const groups = page.locator('section[aria-labelledby="groups-title"]')
-  await groups.getByLabel('Escuchar').check()
-  await groups.getByLabel('Cuidar').check()
+  await page.getByRole('button', { name: /Agrupar tarjetas/ }).click()
+  const groups = page
+  await groups.getByRole('checkbox', { name: 'Escuchar', exact: true }).check()
+  await groups.getByRole('checkbox', { name: 'Cuidar', exact: true }).check()
   await groups.getByLabel('Nombre del grupo').fill('Relación ficticia')
   await groups.getByRole('button', { name: 'Crear grupo con las seleccionadas' }).click()
-  await expect(groups.getByRole('heading', { name: 'Relación ficticia' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Relación ficticia' })).toBeVisible()
 })
 
 test('caso 7: origen social y origen propio coexisten', async ({ page }) => {

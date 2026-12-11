@@ -121,6 +121,24 @@ Pruebas nuevas: `src/interop/trayectoria.test.ts` (15), `src/features/compare/co
 | `npm run build` | Exit 0 |
 | `npm run test:e2e` | 34 pasan, 0 fallan |
 
+## Simplificación de los pasos 3, 4 y 6 (última ejecución)
+
+Motivo: con muchas tarjetas, el flujo pedía más de 100 pantallas. Ahora cada tarjeta que interesa pasa a dirección con un clic y el detalle es opcional.
+
+- Paso 3: «Mantener todas (N)»; tarjetas sin área se asignan con un desplegable; con una sola área, «Me interesa» la relaciona sola; formulario único (área y nombre; significado opcional; origen en «Más detalle»).
+- Paso 4: una pregunta visible y el resto en «Más detalle (opcional)»; aviso suave si se profundiza en más de 3 direcciones. Se quitó la pantalla de revisión.
+- Paso 6: solo la acción es visible; el resto en «Más detalle (opcional)».
+- `dispatch` usa una referencia al estado más reciente para poder encadenar comandos en un mismo evento.
+
+| Comando | Resultado |
+| --- | --- |
+| `npm run lint` | Exit 0 |
+| `npm run typecheck` | Exit 0 |
+| `npm test` | 23 archivos, 209 pruebas, todas pasan |
+| E2E (Playwright, Chromium, build con base `/`) | 36 pasan; el caso 6 se corrigió después (panel de agrupación) y pasa al ejecutarlo solo |
+
+Límite: los E2E del repositorio abren `/explorar`, pero el build usa la base `/brujula/` (Pages). Con la configuración actual casi todos fallan por eso, no por la interfaz; para ejecutarlos hay que compilar temporalmente con base `/`. No se ha corregido la configuración de E2E. No se ejecutó el conjunto completo tras la corrección del caso 6.
+
 ## Cierre de pendientes que no requieren a nadie más (última pasada)
 
 | Pendiente | Estado |
