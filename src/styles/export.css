@@ -124,6 +124,18 @@
   break-inside: avoid;
 }
 
+/* Móvil: etiqueta encima del valor y menos relleno en la vista previa */
+@media screen and (max-width: 640px) {
+  .doc-preview {
+    padding: var(--space-4);
+  }
+
+  .print-doc__field {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
 .print-doc__field dt {
   font-weight: 600;
 }

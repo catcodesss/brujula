@@ -225,6 +225,12 @@
   color: var(--texto);
 }
 
+@media (max-width: 380px) {
+  .site-nav ul {
+    gap: 0 var(--space-3);
+  }
+}
+
 .site-nav a[aria-current='page'] {
   font-weight: 600;
 }
