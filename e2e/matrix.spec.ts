@@ -85,16 +85,16 @@ test('importación inválida se rechaza con explicación', async ({ page }) => {
   await expect(page.getByText(/No se importó nada/).first()).toBeVisible()
 })
 
-test('descarte reversible con Deshacer en tarjetas', async ({ page }) => {
+test('cambio de estado reversible con Deshacer en tarjetas', async ({ page }) => {
   await openIntro(page)
   await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
   await page.getByRole('button', { name: 'Siguiente' }).click()
   const group = page.getByRole('group', { name: 'Estado de Escuchar' })
-  await group.getByRole('button', { name: 'Dejar de lado' }).click()
-  await expect(group.getByRole('button', { name: 'Dejar de lado' })).toHaveAttribute('aria-pressed', 'true')
+  await group.getByRole('button', { name: 'No estoy seguro' }).click()
+  await expect(group.getByRole('button', { name: 'No estoy seguro' })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Deshacer' }).click()
-  await expect(group.getByRole('button', { name: 'Dejar de lado' })).toHaveAttribute('aria-pressed', 'false')
+  await expect(group.getByRole('button', { name: 'No estoy seguro' })).toHaveAttribute('aria-pressed', 'false')
 })
 
 for (const width of [320, 390, 768, 1440]) {

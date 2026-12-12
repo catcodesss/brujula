@@ -76,11 +76,13 @@ describe('Explorar: flujo de los pasos 1 a 4', () => {
       'false',
     )
 
-    await user.click(within(aprender).getByRole('button', { name: 'Dejar de lado' }))
-    expect(within(aprender).getByRole('button', { name: 'Dejar de lado' })).toHaveAttribute(
+    await user.click(within(aprender).getByRole('button', { name: 'No estoy seguro' }))
+    expect(within(aprender).getByRole('button', { name: 'No estoy seguro' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
+    // «Dejar de lado» ya no existe: las tarjetas sin tocar simplemente quedan sin elegir.
+    expect(within(aprender).queryByRole('button', { name: 'Dejar de lado' })).not.toBeInTheDocument()
     // Ya no existe una lista aparte de tarjetas dejadas de lado.
     expect(screen.queryByRole('heading', { name: /Dejadas de lado/ })).not.toBeInTheDocument()
   })

@@ -101,8 +101,8 @@ describe('áreas', () => {
 describe('selecciones y grupos', () => {
   it('una selección no es una dirección: cambia el estado sin crear direcciones', () => {
     const s = populated()
-    const next = mustApply(s, { type: 'selection/set', cardId: 'escuchar', areaIds: [], status: 'discarded' })
-    expect(next.selections.find((x) => x.cardId === 'escuchar')?.status).toBe('discarded')
+    const next = mustApply(s, { type: 'selection/set', cardId: 'escuchar', areaIds: [], status: 'unsure' })
+    expect(next.selections.find((x) => x.cardId === 'escuchar')?.status).toBe('unsure')
     expect(next.directions).toHaveLength(1)
   })
 

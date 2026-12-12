@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Maqueta · Agrupar tarjetas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin:0; background:#f4f3ee; color:#1f2d27; font-family: system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:24px; }
+  h2 { font-family: Georgia, serif; margin:0; }
+  .card { display:flex; border:1px solid #ddd; border-radius:20px; overflow:hidden; background:#fff; margin-bottom:12px; }
+  .card__l { background:#5b5b8a; color:#fff; padding:24px; width:40%; }
+  .card__r { flex:1; display:flex; gap:8px; align-items:center; padding:24px; }
+  .card__r button { flex:1; padding:22px 8px; background:#fff; border:1px solid #ddd; border-radius:10px; font:inherit; }
+  .cards-section { margin-top:32px; }
+  .tab { position:fixed; top:50%; right:0; transform:translateY(-50%); writing-mode:vertical-rl; z-index:20;
+    padding:16px 10px; border:1px solid #6b756f; border-right:0; border-radius:8px 0 0 8px; background:#fff;
+    font:inherit; font-weight:600; cursor:pointer; }
+  .tab[aria-expanded="true"] { display:none; }
+  .drawer { position:fixed; top:0; right:0; bottom:0; width:min(380px,100vw); z-index:30; overflow-y:auto;
+    background:#fff; padding:20px; border-left:1px solid #6b756f; box-shadow:-8px 0 24px rgba(0,0,0,.12);
+    animation: slide .2s ease; }
+  .drawer[hidden] { display:none; }
+  .head { display:flex; justify-content:space-between; align-items:center; }
+  .close { min-width:44px; min-height:44px; border:1px solid #6b756f; border-radius:8px; background:transparent; font:inherit; cursor:pointer; }
+  @keyframes slide { from { transform:translateX(100%); } to { transform:translateX(0); } }
+  .hint { color:#555; font-size:.95rem; }
+  fieldset { border:0; padding:0; margin:16px 0; }
+  .item { display:flex; align-items:center; gap:14px; padding:8px 0; }
+  .item input { width:22px; height:22px; }
+  input[type=text] { width:100%; box-sizing:border-box; min-height:44px; padding:8px 12px; border:1px solid #6b756f; border-radius:8px; font:inherit; }
+  .btn { margin-top:12px; padding:12px 24px; border:2px solid #2f5d4c; border-radius:999px; background:transparent; color:#2f5d4c; font:inherit; font-weight:600; cursor:pointer; }
+  .tools { margin-top:32px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div class="card__l"><h2>Elegir con autonomía</h2><p>Considerar qué quieres hacer y por qué</p></div>
+    <div class="card__r"><button>Me interesa</button><button>No estoy seguro</button><button>Dejar de lado</button></div>
+  </div>
+
+  <button class="tab" id="t" aria-expanded="false" aria-controls="panel">Agrupar tarjetas</button>
+  <aside class="drawer" id="panel" hidden aria-labelledby="gt">
+    <div class="head"><h2 id="gt">Agrupar tarjetas</h2><button class="close" id="x" aria-label="Cerrar panel de grupos">✕</button></div>
+    <p class="hint">Los grupos son opcionales. Desagrupar no borra tarjetas.</p>
+    <fieldset>
+      <legend>Tarjetas para el nuevo grupo</legend>
+      <div class="item"><input type="checkbox" id="a"><label for="a">Escuchar</label></div>
+      <div class="item"><input type="checkbox" id="b"><label for="b">Cuidar</label></div>
+      <div class="item"><input type="checkbox" id="c"><label for="c">Expresar</label></div>
+      <label for="n"><b>Nombre del grupo</b></label>
+      <input type="text" id="n">
+      <button class="btn" type="button">Crear grupo con las seleccionadas</button>
+    </fieldset>
+  </aside>
+
+  <section class="tools"><h2>Crear una tarjeta propia</h2></section>
+</main>
+<script>
+  const t=document.getElementById('t'), p=document.getElementById('panel');
+  function set(o){ t.setAttribute('aria-expanded',String(o)); p.hidden=!o; }
+  t.onclick=()=>set(true);
+  document.getElementById('x').onclick=()=>set(false);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') set(false); });
+</script>
+</body>
+</html>

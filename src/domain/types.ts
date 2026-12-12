@@ -4,7 +4,7 @@
 
 export const SCHEMA_VERSION = 1 as const
 
-export const SELECTION_STATUSES = ['kept', 'unsure', 'discarded'] as const
+export const SELECTION_STATUSES = ['kept', 'unsure'] as const
 export type SelectionStatus = (typeof SELECTION_STATUSES)[number]
 
 export const DIRECTION_ORIGINS = [

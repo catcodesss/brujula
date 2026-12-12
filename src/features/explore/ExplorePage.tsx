@@ -15,6 +15,7 @@ import { MapStep } from './MapStep'
 import { FinishSession } from './FinishSession'
 import { SaveBar } from './SaveBar'
 import { SummaryStep } from './SummaryStep'
+import { STEP_NAV } from './emojis'
 
 const TOTAL_STEPS = 7
 const LAST_REACHABLE_STEP = 7
@@ -78,6 +79,8 @@ export function ExplorePage() {
         stepKey={`step-${step}`}
         current={step}
         total={TOTAL_STEPS}
+        nav={STEP_NAV}
+        onNavigate={editingDirection ? undefined : setStep}
         title={STEP_TITLES[step]}
         actions={
           <>

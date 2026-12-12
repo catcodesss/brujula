@@ -13,14 +13,12 @@ import { normalizeText } from './text'
 const STATUS_LABEL: Record<SelectionStatus, string> = {
   kept: 'Me interesa',
   unsure: 'No estoy seguro',
-  discarded: 'Dejar de lado',
 }
 
 // Íconos decorativos (aria-hidden): el nombre accesible sigue siendo el texto.
 const STATUS_ICON: Record<SelectionStatus, string> = {
   kept: '💚',
   unsure: '🤔',
-  discarded: '🍃',
 }
 
 interface Inverse {
@@ -51,7 +49,25 @@ export function CardsStep() {
   const [customDescription, setCustomDescription] = useState('')
 
   const allCards: Card[] = useMemo(
-    () => [...LIBRARY_CARDS, ...session.customCards],
+    () => {
+      // Las copias aparecen justo debajo de la tarjeta de la que se duplicaron;
+      // las tarjetas propias nuevas van al final.
+      const placed = new Set<string>()
+      const result: Card[] = []
+      for (const base of LIBRARY_CARDS) {
+        result.push(base)
+        for (const c of session.customCards) {
+          if (c.duplicatedFrom === base.id) {
+            result.push(c)
+            placed.add(c.id)
+          }
+        }
+      }
+      for (const c of session.customCards) {
+        if (!placed.has(c.id)) result.push(c)
+      }
+      return result
+    },
     [session.customCards],
   )
 
@@ -171,6 +187,17 @@ export function CardsStep() {
     )
   }
 
+  function toggleAllAreas(cardId: string) {
+    const current = selectionOf(cardId)
+    if (!current) return
+    const all = session.areas.map((a) => a.id)
+    const areaIds = current.areaIds.length === all.length ? [] : all
+    run(
+      { type: 'selection/set', cardId, areaIds, status: current.status },
+      { type: 'selection/set', cardId, areaIds: current.areaIds, status: current.status },
+    )
+  }
+
   function createGroup() {
     const label = groupLabel.trim()
     if (label === '') {
@@ -220,7 +247,7 @@ export function CardsStep() {
     }
   }
 
-  const groupable = session.selections.filter((s) => s.status !== 'discarded')
+  const groupable = session.selections
 
   return (
     <>
@@ -288,8 +315,9 @@ export function CardsStep() {
               </div>
               </div>
               <div className="cards-list__right">
+              <p className="cards-list__question">¿Qué tanto resuena contigo?</p>
               <div className="cards-list__statuses" role="group" aria-label={`Estado de ${card.label}`}>
-                {(Object.keys(STATUS_LABEL) as SelectionStatus[]).map((status) => (
+                {(['kept', 'unsure'] as SelectionStatus[]).map((status) => (
                   <button
                     key={status}
                     type="button"
@@ -336,26 +364,48 @@ export function CardsStep() {
                   </div>
                 </div>
               )}
-              {selection && selection.status !== 'discarded' && (
+              {selection && (
                 <div className="cards-list__areas">
-                  <p className="cards-list__hint">Áreas a las que se relaciona:</p>
+                  <p className="cards-list__question">
+                    ¿En qué parte de tu vida te gustaría vivirlo?{' '}
+                    <span className="cards-list__optional">Opcional · toca las que quieras</span>
+                  </p>
                   {session.areas.length === 0 && (
                     <p className="cards-list__hint">Añade áreas en el paso 1 para relacionarlas.</p>
                   )}
-                  {session.areas.map((area) => {
-                    const inputId = `${card.id}-${area.id}`
-                    return (
-                      <div key={area.id} className="areas__item">
-                        <input
-                          id={inputId}
-                          type="checkbox"
-                          checked={selection.areaIds.includes(area.id)}
-                          onChange={() => toggleArea(card.id, area.id)}
-                        />
-                        <label htmlFor={inputId}>{area.label}</label>
-                      </div>
-                    )
-                  })}
+                  {session.areas.length > 0 && (
+                    <div className="area-chips">
+                      <button
+                        type="button"
+                        className="area-chip area-chip--all"
+                        aria-pressed={selection.areaIds.length === session.areas.length}
+                        onClick={() => toggleAllAreas(card.id)}
+                      >
+                        ✨ En todas
+                      </button>
+                      {session.areas.map((area) => {
+                        const inputId = `${card.id}-${area.id}`
+                        return (
+                          <span key={area.id} className="area-chip">
+                            <input
+                              id={inputId}
+                              type="checkbox"
+                              checked={selection.areaIds.includes(area.id)}
+                              onChange={() => toggleArea(card.id, area.id)}
+                            />
+                            <label htmlFor={inputId}>{area.label}</label>
+                          </span>
+                        )
+                      })}
+                    </div>
+                  )}
+                  {session.areas.length > 0 && (
+                    <p className="cards-list__hint">
+                      {selection.areaIds.length === 0
+                        ? 'Si no eliges ninguna, la tarjeta no queda ligada a un área.'
+                        : `Elegiste ${selection.areaIds.length} de ${session.areas.length} áreas.`}
+                    </p>
+                  )}
                   {session.groups.length > 0 && (
                     <div className="field">
                       <label className="field__label" htmlFor={`${card.id}-group`}>
