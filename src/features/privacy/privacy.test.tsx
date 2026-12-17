@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+﻿import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { IDBFactory } from 'fake-indexeddb'
 import { describe, expect, it } from 'vitest'
@@ -22,7 +22,6 @@ describe('guardado local con consentimiento (Fase 3)', () => {
     const user = userEvent.setup()
     const factory = new IDBFactory()
     const view = mount(factory, '/explorar')
-    await user.click(screen.getByRole('button', { name: 'Comenzar exploración' }))
     await user.click(screen.getByRole('checkbox', { name: 'Aprendizaje' }))
     expect(screen.queryByRole('button', { name: 'Guardar en este dispositivo' })).not.toBeInTheDocument()
     view.unmount()
@@ -38,7 +37,6 @@ describe('guardado local con consentimiento (Fase 3)', () => {
     const view = mount(factory, '/explorar')
     await user.click(screen.getByRole('radio', { name: /Guardar en este navegador/ }))
     await user.click(screen.getByRole('button', { name: 'Confirmar esta elección' }))
-    await user.click(screen.getByRole('button', { name: 'Comenzar exploración' }))
     await user.click(screen.getByRole('checkbox', { name: 'Aprendizaje' }))
     await user.click(screen.getByRole('button', { name: 'Guardar en este dispositivo' }))
     expect(await screen.findByText('Sesión guardada en este navegador.')).toBeInTheDocument()
@@ -55,7 +53,6 @@ describe('guardado local con consentimiento (Fase 3)', () => {
     const first = mount(factory, '/explorar')
     await user.click(screen.getByRole('radio', { name: /Guardar en este navegador/ }))
     await user.click(screen.getByRole('button', { name: 'Confirmar esta elección' }))
-    await user.click(screen.getByRole('button', { name: 'Comenzar exploración' }))
     await user.click(screen.getByRole('checkbox', { name: 'Aprendizaje' }))
     await user.click(screen.getByRole('button', { name: 'Guardar en este dispositivo' }))
     expect(await screen.findByText('Sesión guardada en este navegador.')).toBeInTheDocument()

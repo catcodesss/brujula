@@ -5,12 +5,11 @@ const AREA = 'Vínculos cercanos'
 
 async function startExploration(page: Page) {
   await page.goto('explorar')
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
 }
 
 async function openIntro(page: Page) {
   await page.goto('explorar')
-  await expect(page.getByRole('button', { name: 'Comenzar exploración' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Explora lo que te importa' })).toBeVisible()
 }
 
 async function goNextUntilStep(page: Page, title: string) {
@@ -21,6 +20,7 @@ async function goNextUntilStep(page: Page, title: string) {
 }
 
 async function chooseSaveOnDevice(page: Page) {
+  await page.getByText('Dónde queda tu trabajo').click()
   await page.getByLabel(/Guardar en este navegador/).check()
   await page.getByRole('button', { name: 'Confirmar esta elección' }).click()
 }
@@ -38,15 +38,13 @@ test.describe('Fase 12 — matriz E2E', () => {
     await startExploration(page)
     await page.getByRole('checkbox', { name: AREA }).check()
     await page.reload()
-    await expect(page.getByRole('button', { name: 'Comenzar exploración' })).toBeVisible()
-    await page.getByRole('button', { name: 'Comenzar exploración' }).click()
+    await expect(page.getByRole('heading', { name: 'Explora lo que te importa' })).toBeVisible()
     await expect(page.getByRole('checkbox', { name: AREA })).not.toBeChecked()
   })
 
   test('persistencia con consentimiento sobrevive a recarga y a abandonar y reabrir', async ({ page }) => {
     await openIntro(page)
     await chooseSaveOnDevice(page)
-    await page.getByRole('button', { name: 'Comenzar exploración' }).click()
     await page.getByRole('checkbox', { name: AREA }).check()
     await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
     await expect(page.getByText('Sesión guardada en este navegador.')).toBeVisible()
@@ -59,7 +57,6 @@ test.describe('Fase 12 — matriz E2E', () => {
   test('borrado total en privacidad elimina lo guardado', async ({ page }) => {
     await openIntro(page)
     await chooseSaveOnDevice(page)
-    await page.getByRole('button', { name: 'Comenzar exploración' }).click()
     await page.getByRole('checkbox', { name: AREA }).check()
     await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
     await page.goto('privacidad')
@@ -67,15 +64,13 @@ test.describe('Fase 12 — matriz E2E', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Borrar todo' }).click()
     await page.goto('explorar')
     await page.reload()
-    await expect(page.getByRole('button', { name: 'Comenzar exploración' })).toBeVisible()
-    await page.getByRole('button', { name: 'Comenzar exploración' }).click()
+    await expect(page.getByRole('heading', { name: 'Explora lo que te importa' })).toBeVisible()
     await expect(page.getByRole('checkbox', { name: AREA })).not.toBeChecked()
   })
 })
 
 test('importación inválida se rechaza con explicación', async ({ page }) => {
   await openIntro(page)
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await goNextUntilStep(page, 'Mi brújula personal')
   await page.locator('input[type="file"]').setInputFiles({
     name: 'respaldo-ficticio.json',
@@ -87,7 +82,6 @@ test('importación inválida se rechaza con explicación', async ({ page }) => {
 
 test('cambio de estado reversible con Deshacer en tarjetas', async ({ page }) => {
   await openIntro(page)
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
   await page.getByRole('button', { name: 'Siguiente' }).click()
   const group = page.getByRole('group', { name: 'Estado de Escuchar' })
@@ -120,7 +114,7 @@ test('offline: navegación interna a /explorar sin red', async ({ page, context 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await context.setOffline(true)
   await page.getByRole('link', { name: 'Comenzar exploración' }).click()
-  await expect(page.getByRole('button', { name: 'Comenzar exploración' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Explora lo que te importa' })).toBeVisible()
   await context.setOffline(false)
 })
 

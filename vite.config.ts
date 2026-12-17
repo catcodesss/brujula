@@ -10,7 +10,8 @@ import { defineConfig } from 'vitest/config'
 
 const SW_TEMPLATE = resolve(import.meta.dirname, 'src/pwa/service-worker.template.js')
 // Subruta de GitHub Pages (https://catcodesss.github.io/brujula/). Debe coincidir con el nombre del repositorio.
-const BASE = '/brujula/'
+// En Vercel (variable VERCEL=1 durante el build) la app vive en la raíz del dominio.
+const BASE = process.env.VERCEL ? '/' : '/brujula/'
 
 function listFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

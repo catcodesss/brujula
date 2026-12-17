@@ -8,12 +8,11 @@ const ORIGIN_CHOSEN = 'La elijo personalmente'
 
 async function openIntro(page: Page) {
   await page.goto('explorar')
-  await expect(page.getByRole('button', { name: 'Comenzar exploración' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Explora lo que te importa' })).toBeVisible()
 }
 
 async function startWithArea(page: Page) {
   await openIntro(page)
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
 }
 
@@ -90,9 +89,9 @@ test('caso 11: varias acciones para una dirección', async ({ page }) => {
 
 test('caso 16: restaurar revisión crea una revisión nueva', async ({ page }) => {
   await openIntro(page)
+  await page.getByText('Dónde queda tu trabajo').click()
   await page.getByLabel(/Guardar en este navegador/).check()
   await page.getByRole('button', { name: 'Confirmar esta elección' }).click()
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
   await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
   await page.getByRole('checkbox', { name: 'Participación social' }).check()
@@ -152,9 +151,9 @@ async function countStoreRecords(page: Page, store: string): Promise<number> {
 
 test('caso 17: purga borra sesiones y revisiones', async ({ page }) => {
   await openIntro(page)
+  await page.getByText('Dónde queda tu trabajo').click()
   await page.getByLabel(/Guardar en este navegador/).check()
   await page.getByRole('button', { name: 'Confirmar esta elección' }).click()
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
   await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
   await page.getByRole('checkbox', { name: 'Participación social' }).check()
@@ -185,9 +184,9 @@ test('caso 13: PDF excluye un área desmarcada', async ({ page }) => {
 
 test('caso 19: comparación de dos sesiones elegidas sin lenguaje de mejora', async ({ page }) => {
   await openIntro(page)
+  await page.getByText('Dónde queda tu trabajo').click()
   await page.getByLabel(/Guardar en este navegador/).check()
   await page.getByRole('button', { name: 'Confirmar esta elección' }).click()
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
   await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
   await page.goto('historial')

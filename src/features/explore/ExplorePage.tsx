@@ -5,7 +5,6 @@ import { usePageTitle } from '../../app/usePageTitle'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { StepLayout } from '../../components/StepLayout'
-import { ConsentChoice } from '../privacy/ConsentChoice'
 import { AreasStep } from './AreasStep'
 import { CardsStep } from './CardsStep'
 import { ContextStep } from './ContextStep'
@@ -13,7 +12,7 @@ import { DirectionsStep } from './DirectionsStep'
 import { ActionsStep } from './ActionsStep'
 import { MapStep } from './MapStep'
 import { FinishSession } from './FinishSession'
-import { SaveBar } from './SaveBar'
+import { StorageDisclosure } from './StorageDisclosure'
 import { SummaryStep } from './SummaryStep'
 import { STEP_NAV } from './stepIcons'
 
@@ -38,7 +37,9 @@ export function ExplorePage() {
   const navigate = useNavigate()
   const [exitOpen, setExitOpen] = useState(false)
   const [editingDirection, setEditingDirection] = useState(false)
-  const step = Math.min(session.step, LAST_REACHABLE_STEP)
+  // No hay pantalla previa: al entrar se muestra directamente el paso 1 (las sesiones nuevas
+  // empiezan en step 0, que aquí equivale al paso 1).
+  const step = Math.min(Math.max(session.step, 1), LAST_REACHABLE_STEP)
 
   function exit() {
     if (hasUnsavedChanges) setExitOpen(true)
@@ -51,30 +52,12 @@ export function ExplorePage() {
     </Button>
   )
 
-  if (step === 0) {
-    return (
-      <section className="page container explore-intro">
-        <h1 className="page__title">Explora lo que te importa</h1>
-        <p className="page__text">
-          Vamos a recorrer unos pasos breves. Son propuestas: puedes saltar cualquiera, dejar campos
-          vacíos y volver atrás sin perder lo escrito. Nada de esto es una prueba ni un diagnóstico.
-        </p>
-        <ConsentChoice />
-        <div className="step__actions">
-          <Button onClick={() => setStep(1)}>Comenzar exploración</Button>
-          {exitButton}
-        </div>
-        <SaveBar />
-        <ExitDialog open={exitOpen} onClose={() => setExitOpen(false)} onExit={() => navigate('/')} />
-      </section>
-    )
-  }
-
   const back = () => setStep(step - 1)
   const forward = () => setStep(step + 1)
 
   return (
     <div className="container explore">
+      <StorageDisclosure />
       <StepLayout
         stepKey={`step-${step}`}
         current={step}
@@ -146,8 +129,6 @@ export function ExplorePage() {
         )}
       </StepLayout>
 
-
-      <SaveBar />
       <ExitDialog open={exitOpen} onClose={() => setExitOpen(false)} onExit={() => navigate('/')} />
     </div>
   )

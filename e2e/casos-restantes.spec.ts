@@ -6,11 +6,12 @@ const AREA = 'Vínculos cercanos'
 
 async function openIntro(page: Page) {
   await page.goto('explorar')
-  await expect(page.getByRole('button', { name: 'Comenzar exploración' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Explora lo que te importa' })).toBeVisible()
 }
 
 async function saveOnDevice(page: Page) {
   await openIntro(page)
+  await page.getByText('Dónde queda tu trabajo').click()
   await page.getByLabel(/Guardar en este navegador/).check()
   await page.getByRole('button', { name: 'Confirmar esta elección' }).click()
 }
@@ -24,7 +25,6 @@ async function goToStep(page: Page, title: string) {
 
 test('área propia: se añade y aparece como opción', async ({ page }) => {
   await openIntro(page)
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByLabel('Área propia').fill('Mi barrio ficticio')
   await page.getByRole('button', { name: 'Añadir área' }).click()
   await expect(page.getByRole('checkbox', { name: /Mi barrio ficticio/ })).toBeVisible()
@@ -32,7 +32,6 @@ test('área propia: se añade y aparece como opción', async ({ page }) => {
 
 test('valoración 0 es válido y «Sin valor» = null', async ({ page }) => {
   await openIntro(page)
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
   await goToStep(page, 'Planea acciones pequeñas')
   await page.getByText('Mostrar el mapa subjetivo').click()
@@ -47,7 +46,6 @@ test('valoración 0 es válido y «Sin valor» = null', async ({ page }) => {
 
 test('omitir planear llega al resumen', async ({ page }) => {
   await openIntro(page)
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await goToStep(page, 'Planea acciones pequeñas')
   await page.getByRole('button', { name: 'Omitir este paso' }).click()
   await expect(page.locator('#contenido h1', { hasText: 'Mi brújula personal' })).toBeVisible()
@@ -55,7 +53,6 @@ test('omitir planear llega al resumen', async ({ page }) => {
 
 test('resumen: texto editado se conserva al regenerar con confirmación', async ({ page }) => {
   await openIntro(page)
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
   await goToStep(page, 'Define una dirección')
   await page.getByRole('button', { name: 'Nueva dirección' }).click()
@@ -74,7 +71,6 @@ test('resumen: texto editado se conserva al regenerar con confirmación', async 
 
 test('PDF: vista previa del documento sin confirmar impresión', async ({ page }) => {
   await openIntro(page)
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
   await goToStep(page, 'Mi brújula personal')
   await page.getByRole('button', { name: 'Imprimir / guardar como PDF' }).click()
@@ -85,7 +81,6 @@ test('PDF: vista previa del documento sin confirmar impresión', async ({ page }
 
 test('importación duplicada ofrece copia nueva', async ({ page }) => {
   await saveOnDevice(page)
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
   await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
   await goToStep(page, 'Mi brújula personal')
@@ -109,7 +104,6 @@ test('modo profesional muestra aviso sin falsas garantías', async ({ page }) =>
 
 test('comparación: sin inferencia de mejora', async ({ page }) => {
   await saveOnDevice(page)
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
   await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
   await page.goto('historial')
@@ -135,7 +129,7 @@ test('teclado: foco visible y acceso al flujo solo con teclado', async ({ page }
   })
   expect(outline, 'el foco debe tener contorno visible').toBe('visible')
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('button', { name: 'Comenzar exploración' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Explora lo que te importa' })).toBeVisible()
 })
 
 test('contraste AA con axe en navegador real', async ({ page }) => {

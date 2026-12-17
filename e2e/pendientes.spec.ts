@@ -6,9 +6,9 @@ const AREA = 'Vínculos cercanos'
 
 async function saveOneSessionWithArea(page: Page) {
   await page.goto('explorar')
+  await page.getByText('Dónde queda tu trabajo').click()
   await page.getByLabel(/Guardar en este navegador/).check()
   await page.getByRole('button', { name: 'Confirmar esta elección' }).click()
-  await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
   await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
 }

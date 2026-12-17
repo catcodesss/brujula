@@ -1,4 +1,4 @@
-// Pruebas de los pasos 5 (mapa) y 6 (acciones). Datos ficticios.
+﻿// Pruebas de los pasos 5 (mapa) y 6 (acciones). Datos ficticios.
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { IDBFactory } from 'fake-indexeddb'
@@ -22,7 +22,6 @@ function mount() {
 
 /** Recorre los pasos hasta el 4 (planear) y abre el mapa, creando una dirección ficticia si se pide. */
 async function reachMap(user: User, areaNames: string[], withDirection: boolean) {
-  await user.click(screen.getByRole('button', { name: 'Comenzar exploración' }))
   for (const name of areaNames) await user.click(screen.getByRole('checkbox', { name }))
   await user.click(screen.getByRole('button', { name: 'Siguiente' })) // paso 2
   await user.click(screen.getByRole('button', { name: 'Siguiente' })) // paso 3
@@ -94,7 +93,6 @@ describe('Paso 4: mapa subjetivo (dentro de Planear)', () => {
   it('con más de 8 áreas limita el radar a 8 y avisa de cuántas se muestran', async () => {
     const user = userEvent.setup()
     mount()
-    await user.click(screen.getByRole('button', { name: 'Comenzar exploración' }))
     for (const area of INITIAL_AREAS) await user.click(screen.getByRole('checkbox', { name: area.label }))
     await user.type(screen.getByLabelText('Área propia'), 'Área ficticia extra')
     await user.click(screen.getByRole('button', { name: 'Añadir área' }))

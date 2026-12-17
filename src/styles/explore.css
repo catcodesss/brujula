@@ -53,8 +53,50 @@
   padding-top: var(--space-6);
 }
 
-.explore-intro {
-  max-width: 720px;
+/* Cuadro desplegable de guardado: cerrado por defecto, discreto. */
+.storage-details {
+  margin-bottom: var(--space-6);
+  border: 1px solid var(--borde);
+  border-radius: var(--radius-md);
+  background: var(--blanco);
+}
+
+.storage-details > summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+}
+
+.storage-details > summary:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+  border-radius: var(--radius-md);
+}
+
+.storage-details__title {
+  font-weight: 600;
+}
+
+.storage-details__status {
+  color: var(--texto-secundario);
+  font-size: var(--text-sm);
+}
+
+.storage-details__body {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.storage-details__body .consent {
+  margin-top: 0;
+}
+
+.storage-details__body .save-bar {
+  margin-top: 0;
 }
 
 /* Campos de selección: destino táctil de 44px. */
