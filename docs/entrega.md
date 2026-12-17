@@ -130,7 +130,7 @@ evidencia). Evidencias: `e2e/matrix.spec.ts`, `docs/evidencia/`, pruebas `src/**
 
 | # | Caso | Esperado | Observado | Estado | Evidencia |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Flujo completo invitado | Llega al paso 7 sin registrar | Llega al paso 7, muestra "Usando sin guardar" | PASS | matrix.spec.ts |
+| 1 | Flujo completo invitado | Llega al paso 5 sin registrar | Llega al paso 5, muestra "Usando sin guardar" | PASS | matrix.spec.ts |
 | 2 | Recarga temporal sin registro | Vuelve al inicio, sin datos | Sin datos tras recargar | PASS | matrix.spec.ts |
 | 3 | Persistencia con consentimiento | Datos tras recargar | Área marcada tras recargar | PASS | matrix.spec.ts |
 | 4 | Abandonar y reabrir | Reabrir desde /historial | Área marcada tras "Editar" | PASS | matrix.spec.ts |

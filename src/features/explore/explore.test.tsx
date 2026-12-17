@@ -24,16 +24,16 @@ function cardItem(title: string): HTMLElement {
   return item
 }
 
-describe('Explorar: flujo de los pasos 1 a 4', () => {
+describe('Explorar: flujo de los pasos 1 a 3', () => {
   it('empieza con "Usar sin guardar" y lleva al paso 1 sin obligar a elegir áreas', async () => {
     const user = userEvent.setup()
     mount()
     expect(screen.getByRole('radio', { name: /Usar sin guardar/ })).toBeChecked()
     await user.click(screen.getByRole('button', { name: 'Comenzar exploración' }))
-    expect(screen.getByText('Paso 1 de 7')).toBeInTheDocument()
+    expect(screen.getByText('Paso 1 de 5')).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: 'Vínculos cercanos' })).not.toBeChecked()
     await user.click(screen.getByRole('button', { name: 'Siguiente' }))
-    expect(screen.getByText('Paso 2 de 7')).toBeInTheDocument()
+    expect(screen.getByText('Paso 2 de 5')).toBeInTheDocument()
   })
 
   it('añade y quita áreas; rechaza duplicados y nombres vacíos', async () => {
@@ -138,7 +138,7 @@ describe('Explorar: flujo de los pasos 1 a 4', () => {
     expect(screen.getAllByRole('heading', { name: 'Aprender cada semana' })).toHaveLength(1)
   })
 
-  it('en el paso 4 guarda campos opcionales y deja vacíos los demás', async () => {
+  it('en el paso 3 guarda el contexto opcional de la dirección y deja vacíos los demás', async () => {
     const user = userEvent.setup()
     mount()
     await user.click(screen.getByRole('button', { name: 'Comenzar exploración' }))
@@ -149,14 +149,15 @@ describe('Explorar: flujo de los pasos 1 a 4', () => {
     await user.selectOptions(screen.getByLabelText('¿A qué área pertenece esta dirección?'), 'a0000000-0000-4000-8000-000000000003')
     await user.type(screen.getByLabelText(/¿Cómo llamarías/), 'Aprender')
     await user.click(screen.getByRole('button', { name: 'Guardar dirección' }))
-    await user.click(screen.getByRole('button', { name: 'Siguiente' }))
 
-    expect(screen.getByText('Paso 4 de 7')).toBeInTheDocument()
+    // El contexto vive en el mismo paso, debajo de la lista de direcciones.
+    expect(screen.getByText('Paso 3 de 5')).toBeInTheDocument()
     await user.type(screen.getByLabelText('¿En qué situación te gustaría expresarla?'), 'Después del trabajo')
     await user.type(screen.getByLabelText('Nuevo ejemplo'), 'Leer diez minutos')
     await user.click(screen.getByRole('button', { name: 'Añadir ejemplo' }))
     expect(screen.getByDisplayValue('Después del trabajo')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Ir al mapa' }))
+    await user.click(screen.getByRole('button', { name: 'Siguiente' }))
+    expect(screen.getByText('Paso 4 de 5')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Atrás' }))
 
     expect(screen.getByText('Leer diez minutos')).toBeInTheDocument()

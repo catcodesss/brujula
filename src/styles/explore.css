@@ -863,3 +863,19 @@ button.stepper__btn:focus-visible { outline: 3px solid var(--foco); outline-offs
 .area-chip--all {
   border-style: dashed;
 }
+
+/* Familia de iconos propia (src/components/icons.ts). */
+.icon { flex: none; vertical-align: -0.2em; }
+.area-tile__icon { color: var(--petroleo); display: inline-flex; }
+.area-tile input:checked + .area-tile__face .area-tile__icon { color: var(--petroleo); }
+.area-tile__tick { display: inline-flex; align-items: center; gap: var(--space-1); }
+.status-btn__icon { display: inline-flex; color: var(--petroleo); }
+.area-chip--all .icon { vertical-align: -0.15em; }
+.stepper__dot { color: var(--petroleo); }
+.stepper__item--todo .stepper__dot { color: var(--texto-secundario); }
+.stepper__item--done .stepper__dot { color: var(--blanco); }
+
+/* Pasos fusionados: bloques opcionales dentro de un mismo paso. */
+.step__block { margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--borde); }
+.map-details > summary { cursor: pointer; font-weight: 600; min-height: var(--target-min); display: flex; align-items: center; }
+.map-details > summary:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: var(--radius-sm); }

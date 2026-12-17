@@ -4,19 +4,19 @@ import { test, expect, type Page } from '@playwright/test'
 const AREA = 'Vínculos cercanos'
 
 async function startExploration(page: Page) {
-  await page.goto('/explorar')
+  await page.goto('explorar')
   await page.getByRole('button', { name: 'Comenzar exploración' }).click()
 }
 
 async function openIntro(page: Page) {
-  await page.goto('/explorar')
+  await page.goto('explorar')
   await expect(page.getByRole('button', { name: 'Comenzar exploración' })).toBeVisible()
 }
 
 async function goNextUntilStep(page: Page, title: string) {
   for (let i = 0; i < 10; i++) {
     if (await page.getByRole('heading', { name: title }).count()) return
-    await page.getByRole('button', { name: /^(Siguiente|Ir al mapa|Omitir este paso)$/ }).first().click()
+    await page.getByRole('button', { name: /^(Siguiente|Omitir este paso)$/ }).first().click()
   }
 }
 
@@ -26,7 +26,7 @@ async function chooseSaveOnDevice(page: Page) {
 }
 
 test.describe('Fase 12 — matriz E2E', () => {
-  test('flujo completo invitado llega al paso 7 sin registrar', async ({ page }) => {
+  test('flujo completo invitado llega al paso 5 sin registrar', async ({ page }) => {
     await startExploration(page)
     await expect(page.getByRole('heading', { name: 'Explora lo que te importa' })).toBeVisible()
     await goNextUntilStep(page, 'Mi brújula personal')
@@ -50,8 +50,8 @@ test.describe('Fase 12 — matriz E2E', () => {
     await page.getByRole('checkbox', { name: AREA }).check()
     await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
     await expect(page.getByText('Sesión guardada en este navegador.')).toBeVisible()
-    await page.goto('/')
-    await page.goto('/historial')
+    await page.goto('./')
+    await page.goto('historial')
     await page.getByRole('button', { name: 'Editar' }).first().click()
     await expect(page.getByRole('checkbox', { name: AREA })).toBeChecked()
   })
@@ -62,10 +62,10 @@ test.describe('Fase 12 — matriz E2E', () => {
     await page.getByRole('button', { name: 'Comenzar exploración' }).click()
     await page.getByRole('checkbox', { name: AREA }).check()
     await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
-    await page.goto('/privacidad')
+    await page.goto('privacidad')
     await page.getByRole('button', { name: 'Borrar todo lo guardado en este navegador' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Borrar todo' }).click()
-    await page.goto('/explorar')
+    await page.goto('explorar')
     await page.reload()
     await expect(page.getByRole('button', { name: 'Comenzar exploración' })).toBeVisible()
     await page.getByRole('button', { name: 'Comenzar exploración' }).click()
@@ -100,7 +100,7 @@ test('cambio de estado reversible con Deshacer en tarjetas', async ({ page }) =>
 for (const width of [320, 390, 768, 1440]) {
   test(`sin desbordamiento horizontal a ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
-    for (const path of ['/', '/explorar', '/privacidad', '/comparar']) {
+    for (const path of ['./', 'explorar', 'privacidad', 'comparar']) {
       await page.goto(path)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       expect(overflow, `${path} a ${width}px`).toBeLessThanOrEqual(0)
@@ -110,13 +110,13 @@ for (const width of [320, 390, 768, 1440]) {
 
 test('zoom 200 % aproximado (720 px CSS) sin desbordamiento', async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 800 })
-  await page.goto('/explorar')
+  await page.goto('explorar')
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBeLessThanOrEqual(0)
 })
 
 test('offline: navegación interna a /explorar sin red', async ({ page, context }) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await context.setOffline(true)
   await page.getByRole('link', { name: 'Comenzar exploración' }).click()
@@ -125,7 +125,7 @@ test('offline: navegación interna a /explorar sin red', async ({ page, context 
 })
 
 test('offline: recarga de la portada sin red', async ({ page, context }) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   // Precondición: el service worker ya controla la página (en la primera visita no lo hace hasta activarse).
   await page.waitForFunction(() => !!navigator.serviceWorker.controller)

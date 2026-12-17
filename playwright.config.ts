@@ -11,7 +11,8 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:4173',
+    // La app se sirve bajo /brujula/ (GitHub Pages); las rutas de los tests son relativas a esta base.
+    baseURL: 'http://localhost:4173/brujula/',
     trace: 'off',
     screenshot: 'only-on-failure',
     launchOptions: chromePath ? { executablePath: chromePath } : {},
@@ -24,7 +25,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npx vite preview --port 4173 --strictPort',
-    url: 'http://localhost:4173',
+    url: 'http://localhost:4173/brujula/',
     reuseExistingServer: true,
     timeout: 60_000,
   },

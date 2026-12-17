@@ -7,7 +7,7 @@ const ORIGIN_SOCIAL = 'También responde a expectativas de otras personas'
 const ORIGIN_CHOSEN = 'La elijo personalmente'
 
 async function openIntro(page: Page) {
-  await page.goto('/explorar')
+  await page.goto('explorar')
   await expect(page.getByRole('button', { name: 'Comenzar exploración' })).toBeVisible()
 }
 
@@ -20,7 +20,7 @@ async function startWithArea(page: Page) {
 async function goToStep(page: Page, title: string) {
   for (let i = 0; i < 10; i++) {
     if (await page.locator('#contenido h1', { hasText: title }).count()) return
-    await page.getByRole('button', { name: /^(Siguiente|Ir al mapa|Omitir este paso)$/ }).first().click()
+    await page.getByRole('button', { name: /^(Siguiente|Omitir este paso)$/ }).first().click()
   }
 }
 
@@ -97,7 +97,7 @@ test('caso 16: restaurar revisión crea una revisión nueva', async ({ page }) =
   await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
   await page.getByRole('checkbox', { name: 'Participación social' }).check()
   await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
-  await page.goto('/profesional')
+  await page.goto('profesional')
   await page.getByRole('button', { name: 'Abrir detalle' }).first().click()
   const restore = page.getByRole('button', { name: 'Restaurar como nueva revisión' })
   await expect(restore.first()).toBeVisible()
@@ -160,12 +160,12 @@ test('caso 17: purga borra sesiones y revisiones', async ({ page }) => {
   await page.getByRole('checkbox', { name: 'Participación social' }).check()
   await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
   expect(await countStoreRecords(page, 'revisions')).toBeGreaterThan(0)
-  await page.goto('/privacidad')
+  await page.goto('privacidad')
   await page.getByRole('button', { name: 'Borrar todo lo guardado en este navegador' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Borrar todo' }).click()
   // Esperar a la verificación posterior al borrado antes de leer el almacenamiento.
   await expect(page.getByText(/verificamos que no queda nada/)).toBeVisible()
-  await page.goto('/historial')
+  await page.goto('historial')
   await expect(page.getByText(/No hay sesiones guardadas|Todavía no hay sesiones guardadas/).first()).toBeVisible()
   expect(await countStoreRecords(page, 'revisions')).toBe(0)
   expect(await countStoreRecords(page, 'sessions')).toBe(0)
@@ -190,11 +190,11 @@ test('caso 19: comparación de dos sesiones elegidas sin lenguaje de mejora', as
   await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
   await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
-  await page.goto('/historial')
+  await page.goto('historial')
   await page.getByRole('button', { name: 'Duplicar' }).first().click()
   // Esperar a que la copia esté escrita antes de cambiar de página.
   await expect(page.getByText('Copia creada.')).toBeVisible()
-  await page.goto('/comparar')
+  await page.goto('comparar')
   const boxes = page.getByRole('group', { name: 'Elige de 2 a 6 sesiones' }).getByRole('checkbox')
   await boxes.nth(0).check()
   await boxes.nth(1).check()

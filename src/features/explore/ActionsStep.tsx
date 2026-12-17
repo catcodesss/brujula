@@ -31,7 +31,7 @@ function fieldsOf(action: Action): ActionFields {
   }
 }
 
-// Paso 6 (opcional): acciones pequeñas vinculadas a una dirección existente.
+// Paso 4, primera parte (opcional): acciones pequeñas vinculadas a una dirección existente.
 // No hay alertas, rachas ni medición de éxito. Nada es obligatorio salvo la acción misma.
 export function ActionsStep() {
   const { session, dispatch, setStep } = useSession()

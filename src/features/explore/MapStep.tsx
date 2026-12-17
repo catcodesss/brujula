@@ -32,7 +32,7 @@ function formatDate(iso: string, timeZone: string): string {
   }
 }
 
-// Paso 5 (opcional): mapa subjetivo. Valoraciones personales de 0 a 10 por área.
+// Paso 4, segunda parte (opcional): mapa subjetivo. Valoraciones personales de 0 a 10 por área.
 // No es una escala validada ni una calificación; no hay promedios ni comparaciones.
 export function MapStep() {
   const { session, dispatch } = useSession()

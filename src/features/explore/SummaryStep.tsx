@@ -11,7 +11,7 @@ import { TrayectoriaTransfer } from '../../export/TrayectoriaTransfer'
 import { buildSummaryText, isSummaryStale } from '../../export/summary'
 import { orUnrecorded, ORIGIN_LABELS } from './labels'
 
-// Paso 7 "Mi brújula personal" (Fase 8).
+// Paso 5 "Mi brújula personal" (Fase 8).
 // - Autorreporte separado: lo que describió la persona. Las notas profesionales no aparecen aquí.
 // - Resumen generado (determinista) y prosa editada por la persona, guardados por separado.
 // - Si cambian los datos, el resumen aparece como desactualizado; regenerar no borra la prosa

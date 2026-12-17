@@ -74,7 +74,7 @@ export function BackupImport() {
     if (!pending) return
     const source = pending.backup.session
     const toImport = asCopy ? duplicateSession(source, nowIso()) : source
-    // Se conserva el paso actual: la copia nueva llega con paso 0 y el aviso de importación, que vive en el paso 7, quedaría oculto.
+    // Se conserva el paso actual: la copia nueva llega con paso 0 y el aviso de importación, que vive en el paso 5, quedaría oculto.
     importSession({ ...toImport, step: session.step })
     setPending(null)
     setDone(

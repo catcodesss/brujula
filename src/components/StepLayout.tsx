@@ -1,4 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { Icon } from './Icon'
+import type { IconName } from './icons'
 
 interface StepLayoutProps {
   // Identificador del paso: al cambiarlo el foco pasa al título.
@@ -9,7 +11,7 @@ interface StepLayoutProps {
   children: ReactNode
   actions?: ReactNode
   /** Barra de progreso longitudinal: un elemento por paso. */
-  nav?: { label: string; emoji: string }[]
+  nav?: { label: string; icon: IconName }[]
   /** Si se da, los pasos ya recorridos son botones para volver. */
   onNavigate?: (step: number) => void
 }
@@ -50,7 +52,7 @@ export function StepLayout({
               const inner = (
                 <>
                   <span className="stepper__dot" aria-hidden="true">
-                    {state === 'done' ? '✓' : n.emoji}
+                    <Icon name={state === 'done' ? 'check' : n.icon} size={state === 'done' ? 20 : 24} strokeWidth={state === 'done' ? 3 : 2} />
                   </span>
                   <span className="stepper__label">{n.label}</span>
                 </>

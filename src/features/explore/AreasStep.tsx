@@ -4,16 +4,15 @@ import { useSession } from '../../app/useSession'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
+import { Icon } from '../../components/Icon'
 import { Field } from '../../components/Field'
 import { dependentsOfArea } from '../../domain/reducer'
 import { newId } from '../../domain/ids'
 import { LIMITS } from '../../domain/limits'
 import type { Area } from '../../domain/types'
 import { normalizeText } from './text'
+import { AREA_ICONS } from './stepIcons'
 
-// Íconos decorativos (aria-hidden), en el mismo orden que INITIAL_AREAS.
-const AREA_ICONS = ['💞', '🧑‍🤝‍🧑', '📖', '🛠️', '🌿', '🎨', '🗳️', '🏡']
-const CUSTOM_ICON = '✨'
 
 // Paso 1: áreas vitales. Ninguna es obligatoria; se pueden añadir áreas propias.
 export function AreasStep() {
@@ -106,11 +105,12 @@ export function AreasStep() {
                 />
                 <label htmlFor={inputId} className="area-tile__face">
                   <span className="area-tile__icon" aria-hidden="true">
-                    {AREA_ICONS[index] ?? CUSTOM_ICON}
+                    <Icon name={AREA_ICONS[index] ?? 'propia'} size={34} />
                   </span>
                   <span className="area-tile__name">{area.label}</span>
                   <span className="area-tile__tick" aria-hidden="true">
-                    {checked ? '✓ Elegida' : 'Elegir'}
+                    {checked && <Icon name="check" size="1em" strokeWidth={3} />}
+                    {checked ? ' Elegida' : 'Elegir'}
                   </span>
                 </label>
               </li>
@@ -130,13 +130,13 @@ export function AreasStep() {
                   />
                   <label htmlFor={inputId} className="area-tile__face">
                     <span className="area-tile__icon" aria-hidden="true">
-                      {CUSTOM_ICON}
+                      <Icon name="propia" size={34} />
                     </span>
                     <span className="area-tile__name">
                       {area.label} <span className="areas__badge">propia</span>
                     </span>
                     <span className="area-tile__tick" aria-hidden="true">
-                      ✓ Elegida
+                      <Icon name="check" size="1em" strokeWidth={3} /> Elegida
                     </span>
                   </label>
                 </li>

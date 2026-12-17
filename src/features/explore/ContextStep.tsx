@@ -18,7 +18,7 @@ const QUESTIONS: { key: TextKey | 'examples'; label: string; help: string }[] = 
   { key: 'resources', label: '¿Con qué recursos o apoyos cuentas?', help: 'Opcional. Personas, conocimientos o herramientas con los que cuentas.' },
 ]
 
-// Paso 4: contexto de una dirección. Todo es opcional. Cada cambio se guarda en la sesión,
+// Parte del paso 3: contexto de una dirección. Todo es opcional. Cada cambio se guarda en la sesión,
 // así que volver atrás o cambiar de dirección no pierde nada.
 export function ContextStep() {
   const { session, dispatch } = useSession()
@@ -124,8 +124,8 @@ export function ContextStep() {
   return (
     <div className="context">
       <p className="step__text">
-        Este paso es opcional y sirve para profundizar solo en las direcciones que quieras. Si no
-        quieres escribir nada, pulsa «Ir al mapa». Cada cambio se guarda en la sesión.
+        Esta parte es opcional y sirve para profundizar solo en las direcciones que quieras. Si no
+        quieres escribir nada, pulsa «Siguiente». Cada cambio se guarda en la sesión.
       </p>
       {deepened > 3 && (
         <p className="cards-list__hint" role="status">
@@ -154,7 +154,7 @@ export function ContextStep() {
           )}
         </Field>
       )}
-      {directions.length === 1 && <h2 className="step__subtitle">{current.label}</h2>}
+      {directions.length === 1 && <p className="cards-list__hint">Dirección: {current.label}</p>}
 
       {error && <Alert tone="error">{error}</Alert>}
 

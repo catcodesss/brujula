@@ -160,11 +160,18 @@ Nota: la comparación muestra "Sin registrar" para valores nulos (no "No registr
 | --- | --- |
 | `npm run lint` | Exit 0, sin avisos |
 | `npm run typecheck` | Exit 0 |
-| `npm test` | 23 archivos, 207 pruebas, todas pasan |
+| `npm test` | 23 archivos, 209 pruebas, todas pasan |
 | `npm run build` | Exit 0 |
 | `npm run test:e2e` | 37 pasan, 0 fallan (Chromium 146/149 local vía `BRUJULA_CHROME`) |
 
 Se corrigió una carrera en los casos de comparación: tras "Duplicar" ahora se espera el aviso "Copia creada." antes de cambiar de página.
+
+## Recorrido acortado (7 → 5 pasos) e iconos propios
+
+- **Pasos:** 1 Áreas, 2 Tarjetas, 3 Dirección, 4 Planear, 5 Resumen ("Mi brújula personal"). El contexto (antes paso 4) vive dentro del paso 3, debajo de la lista de direcciones, y solo aparece si hay direcciones y no se está editando una. Las acciones (antes paso 6) y el mapa (antes paso 5) viven en el paso 4; el mapa va en un `<details>` cerrado «Mostrar el mapa subjetivo». El botón "Ir al mapa" desapareció: siempre es «Siguiente».
+- **Sin cambios de datos:** el modelo, el reducer y los validadores no cambian. `session.step` es solo la posición de navegación: una sesión guardada con el recorrido de 7 pasos se abre en el paso equivalente más cercano (se recorta a 5) sin perder datos.
+- **Iconos:** los emojis se sustituyeron por una familia SVG propia (`src/components/icons.ts`, `Icon.tsx`): rejilla 24, trazo 2, tinte desplazado, `currentColor`, siempre `aria-hidden` y acompañados de texto. `emojis.ts` se eliminó (sus mapas por tarjeta y por área no se usaban).
+- **E2E:** `baseURL` pasa a `/brujula/` y las rutas de los tests son relativas (la base de GitHub Pages había roto los e2e).
 
 ## Pendiente (requiere personas o entornos reales, o decisiones de producto)
 

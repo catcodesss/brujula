@@ -15,22 +15,22 @@ import { MapStep } from './MapStep'
 import { FinishSession } from './FinishSession'
 import { SaveBar } from './SaveBar'
 import { SummaryStep } from './SummaryStep'
-import { STEP_NAV } from './emojis'
+import { STEP_NAV } from './stepIcons'
 
-const TOTAL_STEPS = 7
-const LAST_REACHABLE_STEP = 7
+const TOTAL_STEPS = 5
+const LAST_REACHABLE_STEP = 5
 
 const STEP_TITLES: Record<number, string> = {
   1: 'Explora lo que te importa',
   2: 'Elige tarjetas que resuenen contigo',
   3: 'Define una dirección',
-  4: 'Describe el contexto',
-  5: 'Mira tus valoraciones (opcional)',
-  6: 'Planea acciones pequeñas',
-  7: 'Mi brújula personal',
+  4: 'Planea acciones pequeñas',
+  5: 'Mi brújula personal',
 }
 
-// Flujo /explorar. Pasos 1–7. El 7 es el resumen y la exportación (Fase 8).
+// Flujo /explorar. Pasos 1–5: áreas, tarjetas, dirección (con su contexto opcional), planear
+// (acciones y valoración opcional) y resumen/exportación. El contexto y el mapa ya no son pasos
+// aparte: viven dentro del 3 y del 4 para acortar el recorrido.
 export function ExplorePage() {
   usePageTitle('Explorar')
   const { session, setStep, hasUnsavedChanges } = useSession()
@@ -94,8 +94,7 @@ export function ExplorePage() {
                     <Button variant="secondary" onClick={forward}>
                       Omitir este paso
                     </Button>
-                    {/* En el paso 4 el texto evita chocar con los botones "Siguiente" de sus preguntas. */}
-                    <Button onClick={forward}>{step === 4 ? 'Ir al mapa' : 'Siguiente'}</Button>
+                    <Button onClick={forward}>Siguiente</Button>
                   </>
                 )}
                 {step === LAST_REACHABLE_STEP && (
@@ -112,15 +111,38 @@ export function ExplorePage() {
         <fieldset className="lock-fieldset" disabled={locked}>
           {step === 1 && <AreasStep />}
           {step === 2 && <CardsStep />}
-          {step === 3 && <DirectionsStep onEditingChange={setEditingDirection} />}
-          {step === 4 && <ContextStep />}
-          {step === 5 && <MapStep />}
-          {step === 6 && <ActionsStep />}
+          {step === 3 && (
+            <>
+              <DirectionsStep onEditingChange={setEditingDirection} />
+              {!editingDirection && session.directions.length > 0 && (
+                <section className="step__block" aria-labelledby="ctx-block-title">
+                  <h2 id="ctx-block-title" className="step__subtitle">
+                    Contexto de tus direcciones (opcional)
+                  </h2>
+                  <ContextStep />
+                </section>
+              )}
+            </>
+          )}
+          {step === 4 && (
+            <>
+              <ActionsStep />
+              <section className="step__block" aria-labelledby="map-block-title">
+                <h2 id="map-block-title" className="step__subtitle">
+                  Valoración por área (opcional)
+                </h2>
+                <details className="map-details">
+                  <summary>Mostrar el mapa subjetivo</summary>
+                  <MapStep />
+                </details>
+              </section>
+            </>
+          )}
           {step === LAST_REACHABLE_STEP && <SummaryStep />}
         </fieldset>
         {step === LAST_REACHABLE_STEP && <FinishSession />}
         {locked && step !== LAST_REACHABLE_STEP && (
-          <p role="status">Sesión finalizada: solo lectura. Para reabrirla, ve al paso 7.</p>
+          <p role="status">Sesión finalizada: solo lectura. Para reabrirla, ve al paso 5.</p>
         )}
       </StepLayout>
 

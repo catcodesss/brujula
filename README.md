@@ -24,7 +24,7 @@ npm test          # Vitest, una sola ejecución (sin watch)
 | Ruta | Estado |
 | --- | --- |
 | `/` | Portada (Fase 1) |
-| `/explorar` | Pasos 1–7: áreas, tarjetas, direcciones, contexto, mapa, acciones y "Mi brújula personal" con resumen, impresión y respaldo JSON (Fases 4–8); guardado con consentimiento (Fase 3) |
+| `/explorar` | Pasos 1–5: áreas, tarjetas, direcciones (con su contexto opcional), planear (acciones y valoración opcional) y "Mi brújula personal" con resumen, impresión y respaldo JSON (Fases 4–8); guardado con consentimiento (Fase 3) |
 | `/profesional` | Espacio profesional: lista con filtros, detalle con datos reportados y notas separados, revisiones, ejemplos ficticios en memoria (Fase 9). No es control de acceso. |
 | `/historial` | Sesiones guardadas con consentimiento (Fase 3) |
 | `/privacidad` | Flujo real, elección de guardado y purga (Fase 3) |

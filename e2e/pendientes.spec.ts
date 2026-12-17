@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test'
 const AREA = 'Vínculos cercanos'
 
 async function saveOneSessionWithArea(page: Page) {
-  await page.goto('/explorar')
+  await page.goto('explorar')
   await page.getByLabel(/Guardar en este navegador/).check()
   await page.getByRole('button', { name: 'Confirmar esta elección' }).click()
   await page.getByRole('button', { name: 'Comenzar exploración' }).click()
@@ -15,7 +15,7 @@ async function saveOneSessionWithArea(page: Page) {
 
 test('movimiento reducido: sin transiciones ni animaciones en controles', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('./')
   const durations = await page.evaluate(() => {
     const el = document.querySelector('a.btn, button') as HTMLElement | null
     if (!el) return null
@@ -31,11 +31,11 @@ test('movimiento reducido: sin transiciones ni animaciones en controles', async 
 
 test('caso 19: la tabla de comparación muestra "Sin registrar" (sin valor) y el nombre del área, no mejoras', async ({ page }) => {
   await saveOneSessionWithArea(page)
-  await page.goto('/historial')
+  await page.goto('historial')
   await page.getByRole('button', { name: 'Duplicar' }).first().click()
   // Esperar a que la copia esté escrita antes de cambiar de página.
   await expect(page.getByText('Copia creada.')).toBeVisible()
-  await page.goto('/comparar')
+  await page.goto('comparar')
   const boxes = page.getByRole('group', { name: 'Elige de 2 a 6 sesiones' }).getByRole('checkbox')
   await expect(boxes).toHaveCount(2)
   await boxes.nth(0).check()
@@ -56,10 +56,10 @@ test('caso 19: la tabla de comparación muestra "Sin registrar" (sin valor) y el
 })
 
 test('pestañas: una sesión guardada en una pestaña aparece en el historial de otra al recargar', async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: 'http://localhost:4173' })
+  const context = await browser.newContext({ baseURL: 'http://localhost:4173/brujula/' })
   const tabA = await context.newPage()
   const tabB = await context.newPage()
-  await tabB.goto('/historial')
+  await tabB.goto('historial')
   await expect(tabB.getByText(/Todavía no hay sesiones guardadas|No hay sesiones guardadas/).first()).toBeVisible()
 
   await saveOneSessionWithArea(tabA)

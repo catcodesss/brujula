@@ -88,7 +88,7 @@ export function demoCaseB(): Session {
     updatedAt: UPDATED,
     alias: 'Caso ficticio B',
     status: 'completed',
-    step: 7,
+    step: 5,
     areas: [{ id: fid(211), label: 'Aprendizaje', custom: false }],
     directions: [
       {

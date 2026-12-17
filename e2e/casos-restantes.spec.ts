@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 const AREA = 'Vínculos cercanos'
 
 async function openIntro(page: Page) {
-  await page.goto('/explorar')
+  await page.goto('explorar')
   await expect(page.getByRole('button', { name: 'Comenzar exploración' })).toBeVisible()
 }
 
@@ -18,7 +18,7 @@ async function saveOnDevice(page: Page) {
 async function goToStep(page: Page, title: string) {
   for (let i = 0; i < 10; i++) {
     if (await page.locator('#contenido h1', { hasText: title }).count()) return
-    await page.getByRole('button', { name: /^(Siguiente|Ir al mapa|Omitir este paso)$/ }).first().click()
+    await page.getByRole('button', { name: /^(Siguiente|Omitir este paso)$/ }).first().click()
   }
 }
 
@@ -34,7 +34,8 @@ test('valoración 0 es válido y «Sin valor» = null', async ({ page }) => {
   await openIntro(page)
   await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
-  await goToStep(page, 'Mira tus valoraciones')
+  await goToStep(page, 'Planea acciones pequeñas')
+  await page.getByText('Mostrar el mapa subjetivo').click()
   const select = page.getByLabel(`Valoración de «${AREA}»`)
   await select.selectOption('0')
   await expect(select).toHaveValue('0')
@@ -44,11 +45,10 @@ test('valoración 0 es válido y «Sin valor» = null', async ({ page }) => {
   await expect(page.getByText(/Sin registrar|No registrada/).first()).toBeVisible()
 })
 
-test('omitir mapa y acciones llega al resumen', async ({ page }) => {
+test('omitir planear llega al resumen', async ({ page }) => {
   await openIntro(page)
   await page.getByRole('button', { name: 'Comenzar exploración' }).click()
-  await goToStep(page, 'Mira tus valoraciones')
-  await page.getByRole('button', { name: 'Omitir este paso' }).click()
+  await goToStep(page, 'Planea acciones pequeñas')
   await page.getByRole('button', { name: 'Omitir este paso' }).click()
   await expect(page.locator('#contenido h1', { hasText: 'Mi brújula personal' })).toBeVisible()
 })
@@ -102,7 +102,7 @@ test('importación duplicada ofrece copia nueva', async ({ page }) => {
 })
 
 test('modo profesional muestra aviso sin falsas garantías', async ({ page }) => {
-  await page.goto('/profesional')
+  await page.goto('profesional')
   await expect(page.getByText(/No es una autenticación ni una barrera de seguridad/)).toBeVisible()
   await expect(page.getByText(/cifrad|seguro|protegid/i)).toHaveCount(0)
 })
@@ -112,16 +112,16 @@ test('comparación: sin inferencia de mejora', async ({ page }) => {
   await page.getByRole('button', { name: 'Comenzar exploración' }).click()
   await page.getByRole('checkbox', { name: AREA }).check()
   await page.getByRole('button', { name: 'Guardar en este dispositivo' }).click()
-  await page.goto('/historial')
+  await page.goto('historial')
   await page.getByRole('button', { name: 'Duplicar' }).first().click()
-  await page.goto('/comparar')
+  await page.goto('comparar')
   await page.getByRole('checkbox').first().check().catch(() => {})
   await page.getByRole('button', { name: 'Comparar sesiones elegidas' }).click().catch(() => {})
   await expect(page.getByText(/mejor|empeor|mejora|debido a|gracias a/i)).toHaveCount(0)
 })
 
 test('teclado: foco visible y acceso al flujo solo con teclado', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await page.locator('body').click({ position: { x: 1, y: 1 } })
   let found = false
   for (let i = 0; i < 40 && !found; i++) {
@@ -141,7 +141,7 @@ test('teclado: foco visible y acceso al flujo solo con teclado', async ({ page }
 test('contraste AA con axe en navegador real', async ({ page }) => {
   const require = createRequire(import.meta.url)
   const axePath = require.resolve('axe-core/axe.min.js')
-  for (const path of ['/', '/explorar', '/privacidad', '/profesional', '/comparar']) {
+  for (const path of ['./', 'explorar', 'privacidad', 'profesional', 'comparar']) {
     await page.goto(path)
     await page.addScriptTag({ path: axePath })
     const violations = await page.evaluate(async () => {

@@ -3,6 +3,8 @@ import { LIBRARY_CARDS } from '../../content/cards'
 import { useSession } from '../../app/useSession'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/Button'
+import { Icon } from '../../components/Icon'
+import type { IconName } from '../../components/icons'
 import { Field } from '../../components/Field'
 import { newId } from '../../domain/ids'
 import { LIMITS } from '../../domain/limits'
@@ -16,9 +18,9 @@ const STATUS_LABEL: Record<SelectionStatus, string> = {
 }
 
 // Íconos decorativos (aria-hidden): el nombre accesible sigue siendo el texto.
-const STATUS_ICON: Record<SelectionStatus, string> = {
-  kept: '💚',
-  unsure: '🤔',
+const STATUS_ICON: Record<SelectionStatus, IconName> = {
+  kept: 'meInteresa',
+  unsure: 'noSeguro',
 }
 
 interface Inverse {
@@ -326,7 +328,7 @@ export function CardsStep() {
                     onClick={() => setStatus(card, status)}
                   >
                     <span className="status-btn__icon" aria-hidden="true">
-                      {STATUS_ICON[status]}
+                      <Icon name={STATUS_ICON[status]} size={22} />
                     </span>
                     {STATUS_LABEL[status]}
                   </button>
@@ -381,7 +383,7 @@ export function CardsStep() {
                         aria-pressed={selection.areaIds.length === session.areas.length}
                         onClick={() => toggleAllAreas(card.id)}
                       >
-                        ✨ En todas
+                        <Icon name="todas" size="1.1em" /> En todas
                       </button>
                       {session.areas.map((area) => {
                         const inputId = `${card.id}-${area.id}`
@@ -471,7 +473,7 @@ export function CardsStep() {
             aria-label="Cerrar panel de grupos"
             onClick={() => setGroupsOpen(false)}
           >
-            ✕
+            <Icon name="cerrar" size={20} />
           </button>
         </div>
         <p className="cards-list__hint">
