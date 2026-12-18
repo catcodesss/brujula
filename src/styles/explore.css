@@ -909,7 +909,7 @@ button.stepper__btn:focus-visible { outline: 3px solid var(--foco); outline-offs
 /* Familia de iconos propia (src/components/icons.ts). */
 .icon { flex: none; vertical-align: -0.2em; }
 .area-tile__icon { color: var(--petroleo); display: inline-flex; }
-.area-tile input:checked + .area-tile__face .area-tile__icon { color: var(--petroleo); }
+.area-tile input:checked + .area-tile__face .area-tile__icon { color: var(--blanco); }
 .area-tile__tick { display: inline-flex; align-items: center; gap: var(--space-1); }
 .status-btn__icon { display: inline-flex; color: var(--petroleo); }
 .area-chip--all .icon { vertical-align: -0.15em; }
