@@ -31,6 +31,8 @@ test.describe('Fase 12 — matriz E2E', () => {
     await expect(page.getByRole('heading', { name: 'Explora lo que te importa' })).toBeVisible()
     await goNextUntilStep(page, 'Mi brújula personal')
     await expect(page.locator('#contenido h1', { hasText: 'Mi brújula personal' })).toBeVisible()
+    // El estado de guardado vive en un desplegable cerrado: el resumen se ve siempre; el detalle, al abrirlo.
+    await page.getByText('Dónde queda tu trabajo').click()
     await expect(page.getByText(/Usando sin guardar/)).toBeVisible()
   })
 

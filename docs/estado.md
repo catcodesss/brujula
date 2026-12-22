@@ -173,6 +173,12 @@ Se corrigió una carrera en los casos de comparación: tras "Duplicar" ahora se 
 - **Iconos:** los emojis se sustituyeron por una familia SVG propia (`src/components/icons.ts`, `Icon.tsx`): rejilla 24, trazo 2, tinte desplazado, `currentColor`, siempre `aria-hidden` y acompañados de texto. `emojis.ts` se eliminó (sus mapas por tarjeta y por área no se usaban).
 - **E2E:** `baseURL` pasa a `/brujula/` y las rutas de los tests son relativas (la base de GitHub Pages había roto los e2e).
 
+## Rediseño visual
+
+- Tipografía propia autoalojada: Fraunces (títulos) y Figtree (cuerpo), subconjunto latino, sin peticiones externas. Ambas con licencia OFL (paquetes `@fontsource-variable`).
+- Tarjetas y propuestas con superficie plana; sin marcas de agua ni rotaciones. Guía en `DESIGN.md`.
+- Comprobado: lint, typecheck, 209 pruebas, build y 37 e2e (una prueba de comparación falló una vez por tiempo de espera y pasó al repetirla).
+
 ## Pendiente (requiere personas o entornos reales, o decisiones de producto)
 
 1. Navegadores: offline y app completa solo probados en Chromium. Falta Firefox y Safari.
